@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miyoga Kendo Club | Chicago</title>
+<meta name="description" content="Kendo practice in Chicago. Fridays in Wicker Park, Sundays in Ravenswood. Beginners welcome.">
+<meta name="theme-color" content="#f3f3f2">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Pick the language before the page draws: saved choice first, then the browser's.
+  let saved; try { saved = localStorage.getItem('lang') } catch {}
+  document.documentElement.lang = saved || (navigator.language.startsWith('ja') ? 'ja' : 'en');
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="links">
+    <a href="#practice"><span class="en">Practice</span><span class="ja" lang="ja">稽古</span></a>
+    <a href="#beginners"><span class="en">Beginners</span><span class="ja" lang="ja">初心者</span></a>
+    <a href="#contact"><span class="en">Contact</span><span class="ja" lang="ja">連絡先</span></a>
+  </div>
+  <div class="switch" role="group" aria-label="Language / 言語">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="ja" lang="ja">日本語</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="intro">
+    <img class="kamon" src="images/kamon-ink.webp" width="900" height="900" alt="Miyoga family kamon">
+    <h1><span class="en">Miyoga Kendo Club</span><span class="ja" lang="ja">Miyoga<br>剣道クラブ</span></h1>
+    <p><span class="en">Kendo practice in Chicago, on Fridays and Sundays. Beginners are welcome.</span><span class="ja" lang="ja">シカゴで毎週金曜日と日曜日に稽古をしています。初心者の方も歓迎します。</span></p>
+  </div>
+
+  <div class="gear">
+    <div class="ring" aria-hidden="true">
+
+      <svg class="shinai" viewBox="0 0 400 400"><g transform="translate(200 200) rotate(32) scale(.4) translate(-60 -600)">
+        <path fill="#e3cd9c" d="M46 40h28l6 850H40z"/><path fill="#cbae72" d="M66 40h8l6 850H68z"/>
+        <path stroke="#94783f" stroke-width="2" d="M55 60 53 890M66 60l2 830"/><path stroke="#94783f" stroke-width="4" d="M44 250h32M43 480h34M41 710h38"/>
+        <path fill="#fff" stroke="#8d93a3" stroke-width="3" d="M45 52V18q0-10 15-10t15 10v34zM43 300h34v34H43zM39 890h42l-3 300H42z"/>
+        <path stroke="#8d93a3" stroke-width="2" d="M43 311h34M43 322h34"/><path fill="#d8dbe3" d="M68 892h11l-3 296H68z"/>
+        <path stroke="#d9a81e" stroke-width="5" d="M49 50 45 892"/><rect x="4" y="874" width="112" height="22" rx="9" fill="#00081a"/>
+      </g></svg>
+
+      <svg viewBox="0 0 400 400">
+        <clipPath id="face"><path d="M200 74C146 74 130 122 132 176c2 60 30 106 68 106s66-46 68-106c2-54-14-102-68-102z"/></clipPath>
+        <path fill="#1f2c5c" d="M200 34C124 34 92 92 88 166 84 228 48 284 16 322q46 32 104 38 26-34 36-78h88q10 44 36 78 58-6 104-38c-32-38-68-94-72-156C308 92 276 34 200 34z"/>
+        <path fill="none" stroke="#5a6ba6" stroke-width="2" d="M106 172C102 236 70 292 38 330M118 200C114 252 88 304 60 340M128 226C124 268 106 314 82 348M138 250C134 282 122 322 102 354M294 172c4 64 36 120 68 158M282 200c4 52 30 104 58 140M272 226c4 42 22 88 46 122M262 250c4 32 16 72 36 104M112 124C124 78 156 50 200 50s76 28 88 74"/>
+        <path fill="#00081a" d="M146 268q54 40 108 0l14 82q-68 26-136 0z"/>
+        <path fill="none" stroke="#f3f3f2" stroke-width="2.5" d="M142 318q58 22 116 0M140 330q60 23 120 0M182 306l18 14 18-14M182 296l18 14 18-14"/>
+        <g clip-path="url(#face)"><path fill="#00081a" d="M120 60h160v230H120z"/>
+          <path stroke="#c3c8d2" stroke-width="4.5" d="M120 92h160M120 106h160M120 120h160M120 134h160M120 148h160M120 168h160M120 182h160M120 196h160M120 210h160M120 224h160M120 238h160M120 252h160M120 266h160"/><path stroke="#e6e8ed" stroke-width="6" d="M200 70v216"/></g>
+        <path fill="none" stroke="#00081a" stroke-width="16" d="M200 74C146 74 130 122 132 176c2 60 30 106 68 106s66-46 68-106c2-54-14-102-68-102z"/>
+        <path fill="none" stroke="#9e3a35" stroke-width="3" d="M200 74C146 74 130 122 132 176c2 60 30 106 68 106s66-46 68-106c2-54-14-102-68-102z"/>
+      </svg>
+
+      <svg viewBox="0 0 400 400">
+        <g id="kote" transform="translate(-108 16) scale(.95) rotate(-7 200 200)">
+          <path fill="#1f2c5c" d="M150 238h104l14 126q-66 16-132 0z"/>
+          <path fill="none" stroke="#5a6ba6" stroke-width="2" d="M166 246l-10 116M184 246l-5 122M220 246l5 122M238 246l10 116"/>
+          <path stroke="#f3f3f2" stroke-width="2.5" fill="none" d="M194 252l16 14-16 14 16 14-16 14 16 14-16 14 16 14M210 252l-16 14 16 14-16 14 16 14-16 14 16 14-16 14"/>
+          <path fill="#00081a" d="M136 352q66 16 132 0l2 16q-68 16-136 0z"/>
+          <path fill="#1f2c5c" d="M262 188c34-4 54-36 46-66-6-20-28-18-36 2l-22 44z"/>
+          <path fill="none" stroke="#5a6ba6" stroke-width="2" d="M264 172c18-6 30-24 30-42"/>
+          <path fill="#1f2c5c" d="M146 200c-24-50-20-142 48-150 66-6 84 60 66 150z"/>
+          <path fill="none" stroke="#5a6ba6" stroke-width="2" d="M158 190c-16-46-12-118 38-126 48-4 64 46 52 126M174 190c-10-40-8-100 24-106 30-2 42 36 34 106"/>
+          <rect x="140" y="194" width="124" height="24" rx="12" fill="#00081a"/><rect x="142" y="218" width="120" height="24" rx="12" fill="#00081a"/>
+          <path stroke="#f3f3f2" stroke-width="2" stroke-dasharray="5 5" d="M152 206h100M154 230h96"/>
+        </g>
+        <use href="#kote" transform="matrix(-1 0 0 1 400 0)"/>
+      </svg>
+
+      <svg viewBox="0 0 400 400">
+        <path fill="none" stroke="#1f2c5c" stroke-width="8" stroke-linecap="round" d="M88 84C96 40 150 18 196 14M312 84C304 40 250 18 204 14"/>
+        <path fill="#00081a" d="M62 180h276c12 70-2 142-40 166-58 22-138 22-196 0-38-24-52-96-40-166z"/>
+        <path fill="none" stroke="#55607e" stroke-width="7" stroke-linecap="round" d="M88 226c-4 42 6 80 26 98"/>
+        <path fill="none" stroke="#55607e" stroke-width="2" d="M106 330c56 20 132 20 188 0"/>
+        <path fill="#1f2c5c" d="M84 74q14 40 116 40T316 74q20 18 22 50v66q-138 40-276 0v-66q2-32 22-50z"/>
+        <path fill="none" stroke="#f3f3f2" stroke-width="2.5" d="M76 104q24 30 124 30t124-30M64 178q136 38 272 0"/>
+        <path fill="none" stroke="#9e3a35" stroke-width="3" d="M64 168q136 38 272 0"/>
+        <path fill="none" stroke="#5a6ba6" stroke-width="2" d="M70 124q30 28 130 28t130-28M66 142q34 28 134 28t134-28"/>
+        <image href="images/kamon.webp" x="154" y="214" width="92" height="92"/>
+      </svg>
+
+      <svg viewBox="0 0 400 400">
+        <path fill="none" stroke="#1f2c5c" stroke-width="9" stroke-linecap="round" d="M42 110C10 130 14 190 26 240M358 110c32 20 28 80 16 130"/>
+        <path fill="#141e45" d="M112 140h66v150q-33 10-66 0zM222 140h66v150q-33 10-66 0z"/>
+        <g fill="#1f2c5c"><path d="M48 140h90l-4 184q-46 12-92 0zM262 140h90l6 184q-46 12-92 0z"/><path d="M154 140h92l3 194q-49 12-98 0z"/></g>
+        <g fill="none" stroke="#5a6ba6" stroke-width="2"><path d="M50 190h84M49 236h84M48 282h84M266 190h84M267 236h84M268 282h84M60 150l-6 168M126 150l-4 168M274 150l4 168M340 150l6 168"/></g>
+        <rect x="36" y="92" width="328" height="54" rx="8" fill="#00081a"/>
+        <path stroke="#f3f3f2" stroke-width="2" stroke-dasharray="6 5" d="M46 104h308M46 119h308M46 134h308"/>
+        <path fill="#00081a" d="M160 160h80l2 160q-42 9-84 0z"/>
+        <g fill="#f3f3f2" text-anchor="middle" font-family="Shippori Mincho, Hiragino Mincho ProN, serif" font-weight="700"><text x="200" y="190" font-size="15">MIYOGA</text><text x="200" y="246" font-size="48">剣</text><text x="200" y="300" font-size="48">道</text></g>
+      </svg>
+
+      <svg viewBox="0 0 400 400">
+        <path fill="#1f2c5c" d="M110 24q46 12 90 0t90 0q-8 90 2 176t-4 176q-44 12-88 0t-90 0q10-88-2-176t2-176z"/>
+        <path fill="#141e45" opacity=".55" d="M146 30q14 3 26 0-10 172 2 338-14-1-26 2 8-174-2-346zM252 20q12-1 22 2-8 180 2 356-14 2-24 0 8-180 0-358z"/>
+        <path fill="none" stroke="#f3f3f2" stroke-width="3" d="M108 52q48 12 92 0t90 0M108 62q48 12 92 0t90 0M112 338q46-12 88 0t88 0M112 348q46-12 88 0t88 0"/>
+        <image href="images/kamon.webp" x="128" y="126" width="144" height="144"/>
+      </svg>
+    </div>
+
+    <div class="names" role="group" aria-label="Kendo gear / 剣道具">
+      <button type="button"><b lang="ja">竹刀</b><span>Shinai</span></button>
+      <button type="button"><b lang="ja">面</b><span>Men</span></button>
+      <button type="button"><b lang="ja">小手</b><span>Kote</span></button>
+      <button type="button"><b lang="ja">胴</b><span>Do</span></button>
+      <button type="button"><b lang="ja">垂</b><span>Tare</span></button>
+      <button type="button"><b lang="ja">手拭</b><span>Tenugui</span></button>
+    </div>
+    <div class="about">
+      <div class="notes">
+        <p><span class="en">Bamboo sword</span><span class="ja" lang="ja">竹でできた稽古用の刀</span></p>
+        <p><span class="en">Protects the head and throat</span><span class="ja" lang="ja">頭と喉を守る</span></p>
+        <p><span class="en">Protect the hands and wrists</span><span class="ja" lang="ja">手と手首を守る</span></p>
+        <p><span class="en">Protects the torso</span><span class="ja" lang="ja">胴体を守る</span></p>
+        <p><span class="en">Protects the waist and hips</span><span class="ja" lang="ja">腰まわりを守る</span></p>
+        <p><span class="en">Cotton cloth worn under the men</span><span class="ja" lang="ja">面の下に着ける木綿の布</span></p>
+      </div>
+      <button type="button" class="pause"><span class="en"></span><span class="ja" lang="ja"></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="practice">
+    <h2><span class="en">Practice</span><span class="ja" lang="ja">稽古日程</span></h2>
+    <div class="days">
+      <article>
+        <h3><span class="en">Friday</span><span class="ja" lang="ja">金曜日</span></h3>
+        <p class="time">7:30–9:30 PM</p>
+        <p>Collective dance studio<br><span class="en">Wicker Park, Chicago</span><span class="ja" lang="ja">シカゴ、ウィッカーパーク</span></p>
+      </article>
+      <article>
+        <h3><span class="en">Sunday</span><span class="ja" lang="ja">日曜日</span></h3>
+        <p class="time">9:00–10:30 AM</p>
+        <!-- TODO: add the Ravenswood venue name -->
+        <p><span class="en">Ravenswood, Chicago<br>Email us for the location</span><span class="ja" lang="ja">シカゴ、レイブンズウッド<br>場所はメールでお問い合わせください</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="beginners">
+    <h2><span class="en">Beginners</span><span class="ja" lang="ja">初心者の方へ</span></h2>
+    <div>
+      <p class="lead"><span class="en">Start with the beginner’s series: four sessions, with a shinai provided. After that, pay monthly or by voucher.</span><span class="ja" lang="ja">まずは全4回の初心者コースから始めます。竹刀はクラブでご用意します。その後は、月会費か回数券をお選びください。</span></p>
+      <dl>
+        <div><dt><span class="en">Beginner’s series, 4 sessions</span><span class="ja" lang="ja">初心者コース（全4回）</span></dt><dd>$30</dd></div>
+        <div><dt><span class="en">Monthly</span><span class="ja" lang="ja">月会費</span></dt><dd>$45</dd></div>
+        <div><dt><span class="en">Voucher, 10 sessions<br><small>Valid for one year from purchase</small></span><span class="ja" lang="ja">回数券（10回分）<br><small>購入日から1年間有効</small></span></dt><dd>$70</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <img class="kamon" src="images/kamon.webp" width="900" height="900" alt="">
+  <div>
+    <h2><span class="en">Contact</span><span class="ja" lang="ja">連絡先</span></h2>
+    <p><span class="en">Write to us to join the beginner’s series or to ask a question.</span><span class="ja" lang="ja">初心者コースのお申し込みやご質問は、メールでどうぞ。</span></p>
+    <a class="mail" href="mailto:miyoga.kendo.kai@gmail.com">miyoga.kendo.kai<wbr>@gmail.com</a>
+    <p class="crest"><span class="en">Our crest is the kamon of the Miyoga family, connected to the family of our founding sensei.</span><span class="ja" lang="ja">クラブの紋は、創設者の先生の家にゆかりのあるMiyoga家の家紋です。</span></p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
