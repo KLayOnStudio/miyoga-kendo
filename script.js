@@ -1,46 +1,226 @@
-// Language switch
 const root = document.documentElement;
+root.classList.add('js');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stage = document.querySelector('.stage');
+const ring = document.querySelector('.ring');
+const sections = [...document.querySelectorAll('main section')];
+const messages = [...document.querySelectorAll('[data-for]')];
+const welcome = document.querySelector('.welcome');
+const middle = document.querySelector('.middle');
+const picture = document.querySelector('.picture');
+const blade = document.querySelector('.blade');
+const pause = document.querySelector('.pause');
+const idOf = a => a.hash.slice(1);
+
+const items = [...ring.children];
+const step = 360 / items.length;
+
+// Pages: the address (#faq) decides which one is open; no page means the ring
+let page = null, shown = null, forget = 0, touch = false, cutting = null;
+
+// Spotlight one piece and put its message in the middle; null brings back the club name
+function show(el) {
+  clearTimeout(forget);
+  shown = el && idOf(el);
+  items.forEach(a => a.classList.toggle('active', a === el));
+  stage.classList.toggle('lit', !!el);
+  messages.forEach(m => m.classList.toggle('active', m.dataset.for === shown));
+  welcome.classList.toggle('active', !el);
+  middle.hash = shown || 'home';
+}
+// Leave time to move from a piece of gear to the middle
+function showNothingSoon() {
+  clearTimeout(forget);
+  forget = setTimeout(() => show(null), 2500);
+}
+function pageInAddress() {
+  const id = location.hash.slice(1);
+  return sections.some(s => s.id === id) ? id : null;
+}
+function openPage() {
+  page = pageInAddress();
+  root.classList.toggle('paged', !!page);
+  stage.inert = !!page;
+  sections.forEach(s => s.classList.toggle('open', s.id === page));
+  document.querySelectorAll('nav a').forEach(a =>
+    idOf(a) === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  picture.replaceChildren();
+  if (page) picture.append(items.find(a => idOf(a) === page).querySelector('svg').cloneNode(true));
+  scrollTo(0, 0);
+}
+
+// Follow the address, with a cut between the ring and a page
+function go() {
+  if (cutting) endCut();
+  const to = pageInAddress();
+  if (calm || !!to === !!page) { openPage(); if (!page) show(null); return; }
+  if (to) {
+    openPage();
+    startCut(false);
+  } else {
+    page = null;
+    show(null);
+    startCut(true, openPage); // the page stays underneath until the blade has passed
+  }
+}
+
+// The cut. To a page, the blade turns around the bottom left corner from upright (90 degrees)
+// to level (0) and wipes the ring away. Going back, it turns around the bottom right corner
+// from upright to level the other way (180) and wipes the ring into view.
+function startCut(back, done) {
+  const w = root.clientWidth, h = innerHeight, far = 3 * Math.hypot(w, h);
+  const length = 1.08 * Math.hypot(w, h);
+  const RAISE = 320, HOLD = 90, FALL = 520, start = performance.now();
+  cutting = { done, frame: 0 };
+  blade.style.width = `${length}px`;
+  function draw(now) {
+    const t = Math.max(0, now - start);
+    const up = 1 - (1 - Math.min(1, t / RAISE)) ** 3;
+    const fall = Math.min(1, Math.max(0, (t - RAISE - HOLD) / FALL)) ** 2.6;
+    const angle = (back ? 1 + fall : 1 - fall) * Math.PI / 2;
+    const x = back ? w : 0;
+    const tip = `${x + Math.cos(angle) * far}px ${h - Math.sin(angle) * far}px`;
+    // scaleY keeps the yellow string on the back of the blade in both directions
+    blade.style.transform = `translate(${x}px, ${(1 - up) * length}px) rotate(${-angle}rad) scaleY(${back ? -1 : 1})`;
+    stage.style.clipPath = back
+      ? `polygon(${x}px ${h}px, ${x}px ${h - far}px, ${tip})`
+      : `polygon(${x}px ${h}px, ${tip}, ${far}px ${h}px)`;
+    if (fall < 1) cutting.frame = requestAnimationFrame(draw);
+    else endCut();
+  }
+  draw(start);
+  root.classList.add('cutting');
+}
+function endCut() {
+  const { done, frame } = cutting;
+  cancelAnimationFrame(frame);
+  cutting = null;
+  done?.();
+  root.classList.remove('cutting');
+  stage.style.clipPath = '';
+  blade.animate({ opacity: [1, 0], translate: ['0 50%', '0 150%'] }, { duration: 350, easing: 'ease-in' });
+}
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  if (dragged || cutting) return;
+  // On a touch screen the first tap shows the message; the middle, or a second tap, opens the page
+  if (touch && items.includes(a) && shown !== idOf(a)) return show(a);
+  if (a.hash !== location.hash) history.pushState(null, '', a.hash || location.pathname);
+  go();
+  (page ? document.querySelector('main') : middle).focus({ preventScroll: true });
+}));
+addEventListener('popstate', go);
+addEventListener('hashchange', () => { if (pageInAddress() !== page) go(); });
+
+// The ring turns slowly, stops under the pointer, and can be dragged round
+const SPEED = 5; // degrees per second
+const LIFT = 20; // the circle sits this many pixels above centre
+let turn = 0, speed = 0, reach = calm ? 1 : 0, playing = !calm;
+let grab = null, dragged = false, last = performance.now();
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  const resting = shown || grab || page || !playing;
+  speed += ((resting ? 0 : SPEED) - speed) * Math.min(1, dt * 5);
+  turn += speed * dt;
+  reach += (1 - reach) * Math.min(1, dt * 3); // the gear opens out from the middle on arrival
+
+  const w = ring.clientWidth, h = ring.clientHeight;
+  const size = Math.min(h * .25, w * .3);
+  const ry = h / 2 - size * .61 - 54 + LIFT; // leaves room for a caption under the lowest piece
+  const rx = Math.min(w / 2 - size * (w < 860 ? .38 : .5), ry * 1.75);
+  const tall = Math.min(ry, rx * 1.55);
+  items.forEach((a, i) => {
+    const angle = (i * step + turn - (1 - reach) * 120) * Math.PI / 180;
+    a.style.width = `${size}px`;
+    a.style.opacity = Math.min(1, reach * 1.5);
+    const x = Math.sin(angle) * rx * reach;
+    a.style.transform = `translate(-50%, -50%) translate(${x}px, ${-Math.cos(angle) * tall * reach - LIFT}px)`;
+    if (idOf(a) === shown) { // keep the caption on the screen
+      const caption = a.querySelector('.caption'), room = Math.max(0, w / 2 - caption.offsetWidth / 2 - 8);
+      caption.style.setProperty('--nudge', `${Math.max(-room, Math.min(room, x)) - x}px`);
+    }
+  });
+  requestAnimationFrame(frame);
+}
+items.forEach(a => {
+  a.draggable = false;
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !grab) show(a); });
+  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') showNothingSoon(); });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(a); });
+});
+middle.addEventListener('pointerenter', () => clearTimeout(forget));
+middle.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') showNothingSoon(); });
+addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; }, true);
+ring.addEventListener('click', e => { if (e.target === ring && !dragged) show(null); });
+ring.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY }; dragged = false; });
+addEventListener('pointermove', e => {
+  if (!grab) return;
+  const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+  if (!dragged && Math.hypot(dx, dy) < 6) return;
+  if (!dragged) { dragged = true; show(null); }
+  // Pull in the direction the ring moves under the pointer
+  const box = ring.getBoundingClientRect();
+  const x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2;
+  turn += (dy * x - dx * y) / Math.max(x * x + y * y, 10000) * 180 / Math.PI;
+  grab = { x: e.clientX, y: e.clientY };
+});
+function release() { grab = null; setTimeout(() => { dragged = false; }); }
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+function labelPause() {
+  const ja = root.lang === 'ja';
+  pause.textContent = playing ? (ja ? '停止' : 'Pause') : (ja ? '再生' : 'Play');
+}
+pause.addEventListener('click', () => { playing = !playing; labelPause(); });
+
+// Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
+const practice = { 0: '9:00', 5: '7:30' };
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+let [year, month] = today.split('-').map(Number);
+month--;
+function drawCalendar() {
+  const lang = root.lang, first = new Date(year, month, 1);
+  const days = new Date(year, month + 1, 0).getDate();
+  document.querySelector('.month h3').textContent = first.toLocaleDateString(lang, { year: 'numeric', month: 'long' });
+  document.querySelector('thead').innerHTML = '<tr>' + [0, 1, 2, 3, 4, 5, 6].map(d =>
+    `<th scope="col">${new Date(2023, 0, 1 + d).toLocaleDateString(lang, { weekday: 'short' })}</th>`).join('') + '</tr>';
+  let html = '';
+  for (let d = 1 - first.getDay(); d <= days; d += 7) {
+    html += '<tr>';
+    for (let w = 0; w < 7; w++) {
+      const n = d + w;
+      if (n < 1 || n > days) { html += '<td></td>'; continue; }
+      const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
+      html += `<td${practice[w] ? ' class="on"' : ''}${date === today ? ' aria-current="date"' : ''}>${n}${practice[w] ? `<small>${practice[w]}</small>` : ''}</td>`;
+    }
+    html += '</tr>';
+  }
+  document.querySelector('tbody').innerHTML = html;
+}
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const next = new Date(year, month + Number(b.dataset.step), 1);
+  year = next.getFullYear();
+  month = next.getMonth();
+  drawCalendar();
+}));
+
+// Language switch
 const langs = document.querySelectorAll('[data-lang]');
 function setLang(lang) {
   root.lang = lang;
   langs.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  drawCalendar();
+  labelPause();
 }
 langs.forEach(b => b.addEventListener('click', () => {
   setLang(b.dataset.lang);
   try { localStorage.setItem('lang', b.dataset.lang) } catch {}
 }));
+
 setLang(root.lang);
-
-// Gear ring: `turn` keeps counting up or down so the ring never spins back the long way.
-const pieces = [...document.querySelectorAll('.ring > svg')];
-const names = [...document.querySelectorAll('.names button')];
-const notes = [...document.querySelectorAll('.notes p')];
-const pause = document.querySelector('.pause');
-const count = pieces.length;
-let turn = 0, timer = null;
-
-function render() {
-  const now = ((turn % count) + count) % count;
-  pieces.forEach((el, i) => {
-    el.style.setProperty('--a', `${(i - turn) * 360 / count}deg`);
-    el.classList.toggle('front', i === now);
-  });
-  names.forEach((el, i) => el.setAttribute('aria-pressed', i === now));
-  notes.forEach((el, i) => el.classList.toggle('front', i === now));
-}
-function play(on) {
-  clearInterval(timer);
-  timer = on ? setInterval(() => { turn++; render(); }, 4000) : null;
-  pause.children[0].textContent = on ? 'Pause' : 'Play';
-  pause.children[1].textContent = on ? '停止' : '再生';
-}
-names.forEach((el, i) => el.addEventListener('click', () => {
-  let step = (((i - turn) % count) + count) % count;
-  if (step > count / 2) step -= count;
-  turn += step;
-  render();
-  play(false);
-}));
-pause.addEventListener('click', () => play(!timer));
-render();
-play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+openPage();
+requestAnimationFrame(frame);
