@@ -9,11 +9,13 @@ const messages = [...document.querySelectorAll('[data-for]')];
 const welcome = document.querySelector('.welcome');
 const middle = document.querySelector('.middle');
 const picture = document.querySelector('.picture');
+const gearName = document.querySelector('.gear-name');
 const blade = document.querySelector('.blade');
 const pause = document.querySelector('.pause');
 const idOf = a => a.hash.slice(1);
 
-const items = [...ring.children];
+const items = [...ring.querySelectorAll('.item')];
+const crest = document.querySelector('.crest');
 const step = 360 / items.length;
 
 // Pages: the address (#faq) decides which one is open; no page means the ring
@@ -46,7 +48,13 @@ function openPage() {
   document.querySelectorAll('nav a').forEach(a =>
     idOf(a) === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   picture.replaceChildren();
-  if (page) picture.append(items.find(a => idOf(a) === page).querySelector('svg').cloneNode(true));
+  gearName.replaceChildren();
+  if (page) {
+    const item = items.find(a => idOf(a) === page);
+    picture.style.setProperty('--foot', item.style.getPropertyValue('--foot'));
+    picture.append(item.querySelector('svg').cloneNode(true));
+    gearName.append(...item.querySelector('.caption').cloneNode(true).childNodes);
+  }
   scrollTo(0, 0);
 }
 
@@ -132,6 +140,9 @@ function frame(now) {
   const ry = h / 2 - size * .61 - 54 + LIFT; // leaves room for a caption under the lowest piece
   const rx = Math.min(w / 2 - size * (w < 860 ? .38 : .5), ry * 1.75);
   const tall = Math.min(ry, rx * 1.55);
+  // The kamon fills the middle; the gear passes just over its edge
+  crest.style.width = `${Math.min(rx, tall) * 2 - size * .45}px`;
+  crest.style.transform = `translate(-50%, -50%) translateY(${-LIFT}px)`;
   items.forEach((a, i) => {
     const angle = (i * step + turn - (1 - reach) * 120) * Math.PI / 180;
     a.style.width = `${size}px`;

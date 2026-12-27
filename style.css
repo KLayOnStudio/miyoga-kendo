@@ -4,6 +4,7 @@
   --paper: #f3f3f2;
   --indigo: #1f2c5c;
   --rule: #c5c8d0;
+  --grow: 1.25; /* how much a piece grows under the pointer */
   --pad: clamp(1.25rem, 4vw, 4rem);
   --mincho: "Shippori Mincho", "Hiragino Mincho ProN", serif;
 }
@@ -36,27 +37,28 @@ html:not(.js) .stage, html:not(.js) .blade { display: none; }
 .cutting .blade { opacity: 1; }
 .ring { position: absolute; inset: 5rem 0 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ring:active { cursor: grabbing; }
+.crest { position: absolute; left: 50%; top: 50%; height: auto; opacity: .25; pointer-events: none; }
 .item { position: absolute; left: 50%; top: 50%; border-radius: 1rem; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .item svg { display: block; width: 100%; height: auto; overflow: visible; transition: scale .45s cubic-bezier(.2, .8, .2, 1), filter .45s; }
 .item b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lit .item svg { filter: contrast(.22) brightness(1.62); } /* paler, but still solid where pieces overlap */
 .item.active { z-index: 1; }
-.lit .item.active svg { scale: 1.25; filter: none; }
+.lit .item.active svg { scale: var(--grow); filter: none; }
 
 /* Name of the gear, just below the enlarged drawing (--foot is where the drawing ends) */
-.caption { position: absolute; left: 50%; top: calc((.5 + (var(--foot) - .5) * 1.25) * 100% + .4rem); width: max-content; max-width: 15rem; padding: .1rem .5rem; translate: calc(-50% + var(--nudge, 0px)) 0; text-align: center; text-shadow: 0 0 4px var(--paper), 0 0 4px var(--paper); font-size: .9375rem; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity .25s; }
-.caption strong { display: block; white-space: nowrap; font: 500 1.1rem/1.4 var(--mincho); }
+.caption { position: absolute; text-wrap: balance; left: 50%; top: calc((.5 + (var(--foot) - .5) * var(--grow)) * 100% + .4rem); width: max-content; max-width: 15rem; padding: .1rem .5rem; translate: calc(-50% + var(--nudge, 0px)) 0; text-align: center; text-shadow: 0 0 4px var(--paper), 0 0 4px var(--paper); font-size: .8125rem; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity .25s; }
+.caption strong { display: block; white-space: nowrap; font: 500 .9375rem/1.4 var(--mincho); }
 .active .caption { opacity: 1; visibility: visible; }
 
-.middle { position: absolute; z-index: 2; left: 50%; top: calc(50% + 1.25rem); width: min(38%, 20rem); translate: -50% -50%; text-align: center; text-decoration: none; }
+.middle { position: absolute; z-index: 2; left: 50%; top: calc(50% + 1.25rem); width: min(44%, 28rem); translate: -50% -50%; text-align: center; text-decoration: none; }
 .messages { display: grid; align-items: end; }
 .messages > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .25s; }
 .messages .active { visibility: visible; opacity: 1; }
-.messages strong, h1 { display: block; font-size: clamp(1.7rem, 2.7vw, 2.5rem); line-height: 1.25; text-wrap: balance; }
-.messages p { margin-top: .4rem; line-height: 1.5; text-wrap: balance; }
-h1 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); white-space: nowrap; }
-.welcome img { display: block; width: 4rem; height: auto; margin: 0 auto .6rem; }
-.shinai { display: block; width: 72%; margin: .7rem auto 0; overflow: visible; transform-origin: 12% 50%; transition: rotate .35s cubic-bezier(.2, .8, .2, 1); }
+.messages strong, h1 { display: block; font-size: clamp(2rem, min(3.7vw, 6.2svh), 3.4rem); line-height: 1.2; text-wrap: balance; }
+.messages p { margin-top: .3rem; font-size: clamp(1.05rem, 2.4svh, 1.25rem); line-height: 1.4; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, min(3vw, 5svh), 2.8rem); white-space: nowrap; }
+.welcome br { display: none; }
+.shinai { display: block; width: 58%; margin: .5rem auto 0; overflow: visible; transform-origin: 12% 50%; transition: rotate .35s cubic-bezier(.2, .8, .2, 1); }
 .middle:hover .shinai, .middle:focus-visible .shinai { rotate: -14deg; }
 .enter { display: inline-block; margin-top: .3rem; text-decoration: underline; text-underline-offset: .4em; }
 .pause { position: absolute; right: var(--pad); bottom: 1rem; padding: .5rem 0; }
@@ -67,7 +69,9 @@ main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap:
 main:focus { outline: none; }
 .pages { max-width: 38rem; }
 .figure { position: sticky; top: 7rem; align-self: start; text-align: center; }
-.picture svg { display: block; width: 100%; height: auto; max-height: calc(100svh - 16rem); overflow: visible; }
+.picture svg { display: block; width: min(100%, 100svh - 23rem); height: auto; margin: 0 auto calc((var(--foot) - 1) * min(100%, 100svh - 23rem)); overflow: visible; }
+.gear-name { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; }
+.gear-name strong { display: block; font: 500 clamp(1.7rem, 2.6vw, 2.3rem)/1.35 var(--mincho); }
 .back { display: inline-block; margin-top: 1.5rem; }
 .back .shinai { width: 11rem; margin: 0 auto .5rem; scale: -1 1; transform-origin: center; }
 .back:hover .shinai { rotate: 8deg; }
@@ -113,19 +117,21 @@ td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px
   .switch { gap: .75rem; font-size: .9375rem; }
   nav { order: 1; flex: 1 0 100%; justify-content: space-between; gap: 0 .5rem; font-size: clamp(.8125rem, 3.8vw, .9375rem); }
   .ring { inset: 6.5rem 0 0; }
-  .middle { top: calc(50% + 2.25rem); }
+  .middle { top: calc(50% + 2rem); }
 }
 @media (max-width: 860px) {
-  .middle { width: 42%; }
-  .messages strong, h1 { font-size: 1.35rem; white-space: normal; }
-  .caption { max-width: 9rem; font-size: .8125rem; }
-  .caption strong { margin-inline: -2rem; font-size: 1rem; }
-  .messages p { font-size: .875rem; line-height: 1.4; }
-  .welcome img { width: 4.25rem; }
-  main { grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 40rem; padding-top: 1.5rem; }
-  .figure { position: static; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .picture svg { width: 9rem; }
-  .back { margin: 0; font-size: .9375rem; }
+  :root { --grow: 1.16; }
+  .welcome br { display: inline; }
+    .middle { width: 42%; }
+  .messages strong, h1 { font-size: 1.6rem; white-space: normal; }
+  .caption { max-width: 8.5rem; font-size: .75rem; }
+  .caption strong { margin-inline: -2rem; font-size: .875rem; }
+  .messages p { font-size: .9375rem; line-height: 1.4; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; max-width: 40rem; padding-top: 1.5rem; }
+  .figure { position: static; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 0 1rem; text-align: left; }
+  .picture svg { width: 10rem; margin: 0 0 calc((var(--foot) - 1) * 10rem); }
+  .gear-name { grid-row: 2; grid-column: 1 / -1; margin-top: .75rem; font-size: 1.125rem; }
+  .back { margin: 0; font-size: .9375rem; text-align: center; }
   .back .shinai { width: 8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
