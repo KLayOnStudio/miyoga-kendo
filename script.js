@@ -179,6 +179,8 @@ pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 
 // Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
 const practice = { 0: '9:00', 5: '7:30' };
+// Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
+const noPractice = ['2027-01-01'];
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 let [year, month] = today.split('-').map(Number);
 month--;
@@ -195,7 +197,9 @@ function drawCalendar() {
       const n = d + w;
       if (n < 1 || n > days) { html += '<td></td>'; continue; }
       const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
-      html += `<td${practice[w] ? ' class="on"' : ''}${date === today ? ' aria-current="date"' : ''}>${n}${practice[w] ? `<small>${practice[w]}</small>` : ''}</td>`;
+      const off = practice[w] && noPractice.includes(date);
+      const note = off ? (lang === 'ja' ? '休み' : 'Off') : practice[w];
+      html += `<td${note ? ` class="${off ? 'off' : 'on'}"` : ''}${date === today ? ' aria-current="date"' : ''}>${n}${note ? `<small>${note}</small>` : ''}</td>`;
     }
     html += '</tr>';
   }
@@ -208,12 +212,25 @@ document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click'
   drawCalendar();
 }));
 
+// Announce days off from two weeks ahead until the day has passed
+function announceDaysOff() {
+  const lang = root.lang, soon = new Date(`${today}T12:00`);
+  soon.setDate(soon.getDate() + 14);
+  const days = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).map(d =>
+    new Date(`${d}T12:00`).toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' }));
+  document.querySelectorAll('.closed').forEach(p => {
+    p.hidden = !days.length;
+    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。` : `No practice on ${days.join(' or ')}.`;
+  });
+}
+
 // Language switch
 const langs = document.querySelectorAll('[data-lang]');
 function setLang(lang) {
   root.lang = lang;
   langs.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   drawCalendar();
+  announceDaysOff();
   labelPause();
 }
 langs.forEach(b => b.addEventListener('click', () => {
