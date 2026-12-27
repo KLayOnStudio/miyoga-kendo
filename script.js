@@ -192,6 +192,12 @@ pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 const practice = { 0: '9:00', 5: '7:30' };
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
 const noPractice = ['2027-01-01'];
+// Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
+const events = [
+  { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'Dojogo! suburi campaign', ja: 'Dojogo! 素振りキャンペーン' },
+  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit seminar', ja: 'デトロイト講習会', short: { en: 'Seminar', ja: '講習会' } },
+  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit taikai and shinsa (tournament and rank exam)', ja: 'デトロイト大会・審査', short: { en: 'Taikai', ja: '大会' } },
+];
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 let [year, month] = today.split('-').map(Number);
 month--;
@@ -210,7 +216,10 @@ function drawCalendar() {
       const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
       const off = practice[w] && noPractice.includes(date);
       const note = off ? (lang === 'ja' ? '休み' : 'Off') : practice[w];
-      html += `<td${note ? ` class="${off ? 'off' : 'on'}"` : ''}${date === today ? ' aria-current="date"' : ''}>${n}${note ? `<small>${note}</small>` : ''}</td>`;
+      const event = events.find(e => e.from <= date && date <= e.to);
+      const kinds = [note && (off ? 'off' : 'on'), event?.kind].filter(Boolean).join(' ');
+      const labels = [note, event?.short?.[lang]].filter(Boolean).map(t => `<small>${t}</small>`).join('');
+      html += `<td class="${kinds}"${event ? ` title="${event[lang]}"` : ''}${date === today ? ' aria-current="date"' : ''}>${n}${labels}</td>`;
     }
     html += '</tr>';
   }
@@ -222,6 +231,16 @@ document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click'
   month = next.getMonth();
   drawCalendar();
 }));
+
+// Everything that has not finished yet, whichever month is showing
+function listEvents() {
+  const lang = root.lang, next = events.filter(e => e.to >= today);
+  const format = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric' });
+  const day = d => format.format(new Date(`${d}T12:00`));
+  document.querySelector('.coming').hidden = !next.length;
+  document.querySelector('.coming ul').innerHTML = next.map(e =>
+    `<li class="${e.kind}"><strong>${day(e.from)}${e.to > e.from ? `–${day(e.to)}` : ''}</strong> ${e[lang]}</li>`).join('');
+}
 
 // Announce days off from two weeks ahead until the day has passed
 function announceDaysOff() {
@@ -241,6 +260,7 @@ function setLang(lang) {
   root.lang = lang;
   langs.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   drawCalendar();
+  listEvents();
   announceDaysOff();
   labelPause();
 }
