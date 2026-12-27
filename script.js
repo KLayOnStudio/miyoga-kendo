@@ -191,7 +191,7 @@ pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 // Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
 const practice = { 0: '9:00', 5: '7:30' };
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
-const noPractice = ['2027-01-01'];
+const noPractice = ['2027-01-01', '2027-02-14'];
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
 const events = [
   { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'Dojogo! suburi campaign', ja: 'Dojogo! 素振りキャンペーン' },
