@@ -191,7 +191,7 @@ pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 // Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
 const practice = { 0: '9:00', 5: '7:30' };
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
-const noPractice = ['2027-01-01', '2027-02-14'];
+const noPractice = ['2027-01-01', '2027-01-03', '2027-02-14'];
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
 const events = [
   { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'Dojogo! suburi campaign', ja: 'Dojogo! 素振りキャンペーン' },
@@ -246,11 +246,17 @@ function listEvents() {
 function announceDaysOff() {
   const lang = root.lang, soon = new Date(`${today}T12:00`);
   soon.setDate(soon.getDate() + 14);
-  const days = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).map(d =>
-    new Date(`${d}T12:00`).toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' }));
+  const name = d => d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' });
+  const off = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort();
+  const days = off.map(d => name(new Date(`${d}T12:00`)));
+  // The first practice after the last day off
+  const back = new Date(`${off.at(-1) || today}T12:00`);
+  do back.setDate(back.getDate() + 1);
+  while (!practice[back.getDay()] || noPractice.includes(back.toLocaleDateString('en-CA')));
   document.querySelectorAll('.closed').forEach(p => {
     p.hidden = !days.length;
-    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。` : `No practice on ${days.join(' or ')}.`;
+    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${name(back)}から通常どおり行います。`
+      : `No practice on ${days.join(' or ')}. Regular practice resumes ${name(back)}.`;
   });
 }
 
