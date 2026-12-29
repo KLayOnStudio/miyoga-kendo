@@ -53,7 +53,15 @@ function openPage() {
     const item = items.find(a => idOf(a) === page);
     picture.style.setProperty('--foot', item.style.getPropertyValue('--foot'));
     picture.append(item.querySelector('svg').cloneNode(true));
+    picture.firstChild.removeAttribute('id');
     gearName.append(...item.querySelector('.caption').cloneNode(true).childNodes);
+    // The video for this gear comes from the list on the Resources page
+    document.querySelectorAll(`[data-gear="${page}"] a`).forEach(a => {
+      const link = a.cloneNode();
+      link.classList.add('wear');
+      link.textContent = a.lang === 'ja' ? '着け方を動画で見る' : `Watch how to put on your ${a.textContent.toLowerCase()}`;
+      gearName.append(link);
+    });
   }
   scrollTo(0, 0);
 }
@@ -136,9 +144,9 @@ function frame(now) {
   reach += (1 - reach) * Math.min(1, dt * 3); // the gear opens out from the middle on arrival
 
   const w = ring.clientWidth, h = ring.clientHeight;
-  const size = Math.min(h * .25, w * .3);
+  const size = Math.min(h * .25, w * .27);
   const ry = h / 2 - size * .61 - 54 + LIFT; // leaves room for a caption under the lowest piece
-  const rx = Math.min(w / 2 - size * (w < 860 ? .38 : .5), ry * 1.75);
+  const rx = Math.min(w / 2 - size * .5, ry * 1.75);
   const tall = Math.min(ry, rx * 1.55);
   // The kamon fills the middle; the gear passes just over its edge
   crest.style.width = `${Math.min(rx, tall) * 2 - size * .45}px`;
@@ -184,14 +192,24 @@ addEventListener('pointercancel', release);
 
 function labelPause() {
   const ja = root.lang === 'ja';
-  pause.textContent = playing ? (ja ? '停止' : 'Pause') : (ja ? '再生' : 'Play');
+  root.classList.toggle('still', !playing);
+  pause.title = playing ? (ja ? '停止' : 'Pause') : (ja ? '再生' : 'Play');
+  pause.setAttribute('aria-label', pause.title);
+  pause.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`;
 }
 pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 
 // Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
 const practice = { 0: '9:00', 5: '7:30' };
+const details = {
+  0: { ends: '10:30', en: '9:00 AM, Ravenswood', ja: '9:00 AM、レイブンズウッド' },
+  5: { ends: '21:30', en: '7:30 PM, Wicker Park', ja: '7:30 PM、ウィッカーパーク' },
+};
+// Extra announcements for the moving line, shown up to and including "until". For example:
+// { until: '2027-01-20', en: 'Seminar sign-up closes January 20', ja: '講習会の申込は1月20日まで' },
+const announcements = [];
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
-const noPractice = ['2027-01-01', '2027-02-14'];
+const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-01-03', '2027-02-14'];
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
 const events = [
   { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'Dojogo! suburi campaign', ja: 'Dojogo! 素振りキャンペーン' },
@@ -246,13 +264,60 @@ function listEvents() {
 function announceDaysOff() {
   const lang = root.lang, soon = new Date(`${today}T12:00`);
   soon.setDate(soon.getDate() + 14);
-  const days = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).map(d =>
-    new Date(`${d}T12:00`).toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' }));
+  const name = d => d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' });
+  const off = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort();
+  const days = off.map(d => name(new Date(`${d}T12:00`)));
+  // The first practice after the last day off
+  const back = new Date(`${off.at(-1) || today}T12:00`);
+  do back.setDate(back.getDate() + 1);
+  while (!practice[back.getDay()] || noPractice.includes(back.toLocaleDateString('en-CA')));
   document.querySelectorAll('.closed').forEach(p => {
     p.hidden = !days.length;
-    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。` : `No practice on ${days.join(' or ')}.`;
+    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${name(back)}から通常どおり行います。`
+      : `No practice on ${days.join(' or ')}. Regular practice resumes ${name(back)}.`;
   });
 }
+
+// The moving lines at the top and bottom: the next practice, days off, events in the next 60 days,
+// then any extra announcements. The class on each message picks its colour in style.css.
+const tracks = [...document.querySelectorAll('.track')];
+const PACE = 45; // pixels per second
+let news = [];
+function writeNews() {
+  const lang = root.lang, ja = lang === 'ja';
+  const name = (d, weekday) => new Date(`${d}T12:00`).toLocaleDateString(lang, { weekday, month: 'long', day: 'numeric' });
+  const clock = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' });
+  const day = new Date(`${today}T12:00`), iso = () => day.toLocaleDateString('en-CA');
+  const soon = new Date(`${today}T12:00`);
+  const later = new Date(soon);
+  soon.setDate(soon.getDate() + 14);
+  later.setDate(later.getDate() + 60);
+  while (!practice[day.getDay()] || noPractice.includes(iso()) || (iso() === today && clock >= details[day.getDay()].ends))
+    day.setDate(day.getDate() + 1);
+  const off = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort().map(d => name(d));
+  news = [`<span class="next"><b>${ja ? '次の稽古' : 'Next practice'}</b> ${name(iso(), 'long')}${ja ? ' ' : ', '}${details[day.getDay()][lang]}</span>`];
+  if (off.length) news.push(`<span class="cancelled">${ja ? `<b>${off.join('、')}</b>の稽古はお休みです` : `<b>No practice</b> ${off.join(' or ')}`}</span>`);
+  events.filter(e => e.to >= today && new Date(`${e.from}T12:00`) <= later).forEach(e =>
+    news.push(`<span class="${e.kind}"><b>${name(e.from)}${e.to > e.from ? `–${name(e.to)}` : ''}</b> ${e[lang]}</span>`));
+  announcements.filter(a => a.until >= today).forEach(a => news.push(`<span>${a[lang]}</span>`));
+  runTicker();
+}
+// Two identical halves slide left by one half, so the loop has no seam
+function runTicker() {
+  root.style.setProperty('--top', `${document.querySelector('header').offsetHeight}px`); // the header's real height
+  const once = news.map(n => `${n}<img src="images/kamon-ink.webp" alt="">`).join('');
+  tracks[0].innerHTML = tracks[1].innerHTML = `<span class="half">${once}</span>`;
+  const width = tracks[0].firstChild.offsetWidth;
+  if (!width || calm) return;
+  const times = Math.ceil(innerWidth / width);
+  tracks.forEach((track, i) => {
+    track.innerHTML = `<span class="half">${once}</span>` + `<span class="half" aria-hidden="true">${once}</span>`.repeat(times * 2 - 1);
+    track.style.animationDuration = `${width * times / PACE}s`;
+    track.style.animationDelay = `${-i * width / 2 / PACE}s`; // the bottom line runs half a round ahead
+  });
+}
+addEventListener('resize', runTicker);
+document.fonts?.ready.then(runTicker);
 
 // Language switch
 const langs = document.querySelectorAll('[data-lang]');
@@ -262,6 +327,7 @@ function setLang(lang) {
   drawCalendar();
   listEvents();
   announceDaysOff();
+  writeNews();
   labelPause();
 }
 langs.forEach(b => b.addEventListener('click', () => {
