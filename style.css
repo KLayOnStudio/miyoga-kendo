@@ -45,7 +45,7 @@ html:not(.js) .stage, html:not(.js) .blade { display: none; }
 .ticker .next { color: #239a5c; }
 .ticker .cancelled { color: #e8506a; animation: blink 2.4s ease-in-out infinite; }
 .ticker .event { color: #3a8fdc; }
-.ticker .campaign { color: #1f9c8f; } /* Dojogo!: green, with the date in purple */
+.ticker .campaign { color: #1f9c8f; } /* DojoGo!: green, with the date in purple */
 .ticker .campaign b { color: #9a63d8; }
 .track { display: inline-flex; animation: slide 60s linear infinite; }
 .ticker:hover .track, .ticker:focus-visible .track, .still .track, .paged:not(.cutting) .track { animation-play-state: paused; }
