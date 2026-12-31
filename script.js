@@ -202,14 +202,16 @@ pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 // Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
 const practice = { 0: '9:00', 5: '7:30' };
 const details = {
-  0: { ends: '10:30', en: '9:00 AM, Ravenswood', ja: '9:00 AM、レイブンズウッド' },
-  5: { ends: '21:30', en: '7:30 PM, Wicker Park', ja: '7:30 PM、ウィッカーパーク' },
+  0: { ends: '10:30', en: '9:00 AM, Ravenswood', ja: '9:00\u00a0AM、レイブンズウッド' },
+  5: { ends: '21:30', en: '7:30 PM, Wicker Park', ja: '7:30\u00a0PM、ウィッカーパーク' },
 };
 // Extra announcements for the moving line, shown up to and including "until". For example:
 // { until: '2027-01-20', en: 'Seminar sign-up closes January 20', ja: '講習会の申込は1月20日まで' },
 const announcements = [];
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
-const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-01-03', '2027-02-14'];
+const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-02-14'];
+// Practices with a name of their own, used in the announcements instead of "Next practice"
+const special = { '2027-01-03': { en: 'First practice of the year', ja: '初稽古' } };
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
 const taikaiPage = 'https://detroitkendodojo.com/pages/detroit_open_taikai/';
 const events = [
@@ -264,7 +266,8 @@ document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click'
 
 // Everything that has not finished yet, whichever month is showing
 function listEvents() {
-  const lang = root.lang, next = [...events, ...deadlines.map(e => ({ ...e, from: e.date, to: e.date, kind: 'due' }))]
+  const lang = root.lang, next = [...events, ...deadlines.map(e => ({ ...e, from: e.date, to: e.date, kind: 'due' })),
+    ...Object.entries(special).map(([d, e]) => ({ from: d, to: d, kind: 'keiko', [lang]: `${e[lang]}${lang === 'ja' ? ' ' : ', '}${details[new Date(`${d}T12:00`).getDay()][lang]}` }))]
     .filter(e => e.to >= today).sort((a, b) => a.from < b.from ? -1 : 1);
   const format = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric' });
   const day = d => format.format(new Date(`${d}T12:00`));
@@ -285,16 +288,17 @@ function announceDaysOff() {
   const back = new Date(`${off.at(-1) || today}T12:00`);
   do back.setDate(back.getDate() + 1);
   while (!practice[back.getDay()] || noPractice.includes(back.toLocaleDateString('en-CA')));
+  const first = special[back.toLocaleDateString('en-CA')];
   document.querySelectorAll('.closed').forEach(p => {
     p.hidden = !days.length;
-    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${name(back)}から通常どおり行います。`
-      : `No practice on ${days.join(' or ')}. Regular practice resumes ${name(back)}.`;
+    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${name(back)}${first ? `は${first.ja}です。` : 'から通常どおり行います。'}`
+      : `No practice on ${days.join(' or ')}. ${first ? `${first.en}: ` : 'Regular practice resumes '}${name(back)}.`;
   });
 }
 
-// The moving lines at the top and bottom: the next practice, days off, events in the next 60 days,
+// The announcements at the top (one at a time) and bottom (always moving): the next practice, days off, events in the next 60 days,
 // then any extra announcements. The class on each message picks its colour in style.css.
-const tracks = [...document.querySelectorAll('.track')];
+const track = document.querySelector('.track');
 const PACE = 45; // pixels per second
 let news = [];
 function writeNews() {
@@ -309,26 +313,60 @@ function writeNews() {
   while (!practice[day.getDay()] || noPractice.includes(iso()) || (iso() === today && clock >= details[day.getDay()].ends))
     day.setDate(day.getDate() + 1);
   const off = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort().map(d => name(d));
-  news = [`<span class="next"><b>${ja ? '次の稽古' : 'Next practice'}</b> ${name(iso(), 'long')}${ja ? ' ' : ', '}${details[day.getDay()][lang]}</span>`];
+  news = [`<span class="next"><b>${special[iso()]?.[lang] || (ja ? '次の稽古' : 'Next practice')}${ja ? '' : ':'}</b> ${name(iso(), 'long')}${ja ? ' ' : ', '}${details[day.getDay()][lang]}</span>`];
   if (off.length) news.push(`<span class="cancelled">${ja ? `<b>${off.join('、')}</b>の稽古はお休みです` : `<b>No practice</b> ${off.join(' or ')}`}</span>`);
   events.filter(e => e.to >= today && new Date(`${e.from}T12:00`) <= later).forEach(e =>
     news.push(`<span class="${e.kind}"><b>${name(e.from)}${e.to > e.from ? `–${name(e.to)}` : ''}</b> ${e[lang]}</span>`));
   announcements.filter(a => a.until >= today).forEach(a => news.push(`<span>${a[lang]}</span>`));
+  at %= news.length;
+  document.querySelectorAll('[data-flip]').forEach(b => { b.hidden = news.length < 2; });
+  say.innerHTML = `<span class="message">${news[at]}</span>`;
   runTicker();
 }
-// Two identical halves slide left by one half, so the loop has no seam
+
+// The top bar: each announcement stays long enough to read, then the next one slides in quickly
+const say = document.querySelector('.say');
+const HOLD = 5000, AFTER_ARROW = 10000; // milliseconds
+let at = 0, turnNews = 0;
+function flipNews(by, wait = HOLD) {
+  at = (at + by + news.length) % news.length;
+  const old = say.lastElementChild;
+  say.replaceChildren(old);
+  say.insertAdjacentHTML('beforeend', `<span class="message">${news[at]}</span>`);
+  if (calm) old.remove();
+  else {
+    const quick = { duration: 350, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'both' };
+    old.setAttribute('aria-hidden', 'true');
+    old.animate({ transform: ['none', `translateX(${-by * 100}%)`] }, quick).onfinish = () => old.remove();
+    say.lastElementChild.animate({ transform: [`translateX(${by * 100}%)`, 'none'] }, quick);
+  }
+  waitNews(wait);
+}
+function waitNews(wait) {
+  clearTimeout(turnNews);
+  turnNews = setTimeout(() => {
+    const bar = say.parentElement; // wait while someone is reading, or while a page is open
+    const busy = !playing || page || news.length < 2 || bar.querySelector(':focus-visible')
+      || (matchMedia('(hover: hover)').matches && bar.matches(':hover'));
+    busy ? waitNews(1000) : flipNews(1);
+  }, wait);
+}
+document.querySelectorAll('[data-flip]').forEach(b => b.addEventListener('click', () => {
+  say.setAttribute('aria-live', 'polite'); // read out only what the visitor asked for
+  flipNews(Number(b.dataset.flip), AFTER_ARROW);
+  setTimeout(() => say.removeAttribute('aria-live'), 1000);
+}));
+
+// The bottom line. Two identical halves slide left by one half, so the loop has no seam
 function runTicker() {
   root.style.setProperty('--top', `${document.querySelector('header').offsetHeight}px`); // the header's real height
   const once = news.map(n => `${n}<img src="images/kamon-ink.webp" alt="">`).join('');
-  tracks[0].innerHTML = tracks[1].innerHTML = `<span class="half">${once}</span>`;
-  const width = tracks[0].firstChild.offsetWidth;
+  track.innerHTML = `<span class="half">${once}</span>`;
+  const width = track.firstChild.offsetWidth;
   if (!width || calm) return;
   const times = Math.ceil(innerWidth / width);
-  tracks.forEach((track, i) => {
-    track.innerHTML = `<span class="half">${once}</span>` + `<span class="half" aria-hidden="true">${once}</span>`.repeat(times * 2 - 1);
-    track.style.animationDuration = `${width * times / PACE}s`;
-    track.style.animationDelay = `${-i * width / 2 / PACE}s`; // the bottom line runs half a round ahead
-  });
+  track.innerHTML = `<span class="half">${once}</span>` + `<span class="half" aria-hidden="true">${once}</span>`.repeat(times * 2 - 1);
+  track.style.animationDuration = `${width * times / PACE}s`;
 }
 addEventListener('resize', runTicker);
 document.fonts?.ready.then(runTicker);
@@ -352,10 +390,13 @@ langs.forEach(b => b.addEventListener('click', () => {
 setLang(root.lang);
 openPage();
 requestAnimationFrame(frame);
+waitNews(HOLD);
 
 // Character cards. Tap a member to see theirs. The key is the name shown on the page; anything left out shows as "?".
 // JT: { since: 2015, waza: { en: 'Men', ja: '面' }, tenugui: 10, word: { en: '平常心 heijoshin, a calm mind', ja: '平常心' }, stats: [3, 4, 3, 5, 4] }
-const profiles = {};
+const profiles = {
+  'Jason Toy': { since: 2013, waza: { en: 'Do', ja: '胴' }, word: { en: 'Ken wa shunsoku <span lang="ja">剣是瞬息</span>', ja: '剣是瞬息' } },
+};
 // Stats go from 1 to 5, in this order
 const statNames = [
   { sign: '気', en: 'Spirit', ja: '気合' }, { sign: '剣', en: 'Strike', ja: '打突' }, { sign: '体', en: 'Footwork', ja: '足さばき' },

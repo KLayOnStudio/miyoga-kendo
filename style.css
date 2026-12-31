@@ -8,6 +8,7 @@
   --blue: #2a72b8; /* special events */
   --grow: 1.25; /* how much a piece grows under the pointer */
   --top: 5rem; /* height of the header */
+  --news: 2.75rem; /* height of the announcement bar under it */
   --pad: clamp(1.25rem, 4vw, 4rem);
   --mincho: "Shippori Mincho", "Hiragino Mincho ProN", serif;
 }
@@ -38,15 +39,22 @@ nav a:hover, nav [aria-current] { text-decoration: underline; text-underline-off
 html:not(.js) .stage, html:not(.js) .blade { display: none; }
 .blade { position: fixed; left: 0; bottom: 0; z-index: 5; height: auto; overflow: visible; pointer-events: none; opacity: 0; transform-origin: 0 50%; translate: 0 50%; }
 .cutting .blade { opacity: 1; }
-/* The moving line of news under the menu */
-.ticker { position: absolute; z-index: 1; top: var(--top); left: 0; right: 0; height: 2.25rem; overflow: hidden; background: #ebecef; font-size: 1.1875rem; font-weight: 700; line-height: 2.25rem; white-space: nowrap; text-decoration: none; }
-.ticker.low { top: auto; bottom: 0; }
-.half > span { text-shadow: 0 0 10px color-mix(in srgb, currentColor 25%, transparent); }
-.ticker .next { color: #239a5c; }
-.ticker .cancelled { color: #e8506a; animation: blink 2.4s ease-in-out infinite; }
-.ticker .event { color: #3a8fdc; }
-.ticker .campaign { color: #1f9c8f; } /* DojoGo!: green, with the date in purple */
-.ticker .campaign b { color: #9a63d8; }
+/* Announcements under the menu, one at a time, with an arrow on each side */
+.top { position: absolute; z-index: 1; top: var(--top); left: 0; right: 0; height: var(--news); display: grid; grid-template-columns: 2.75rem minmax(0, 46rem) 2.75rem; justify-content: center; background: #ebecef; }
+.top button { font-size: 1.3rem; }
+.top button:hover { color: #5a6ba6; }
+.top button[hidden] { display: block; visibility: hidden; }
+.say { position: relative; overflow: hidden; font-size: 1.1875rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
+.message { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; text-wrap: balance; }
+/* The line that keeps moving at the bottom */
+.ticker { position: absolute; z-index: 1; bottom: 0; left: 0; right: 0; height: 2.25rem; overflow: hidden; background: #ebecef; font-size: 1.1875rem; font-weight: 700; line-height: 2.25rem; white-space: nowrap; text-decoration: none; }
+.half > span, .message > span { text-shadow: 0 0 10px color-mix(in srgb, currentColor 25%, transparent); }
+.stage .next { color: #239a5c; }
+.stage .cancelled { color: #e8506a; }
+.ticker .cancelled { animation: blink 2.4s ease-in-out infinite; }
+.stage .event { color: #3a8fdc; }
+.stage .campaign { color: #1f9c8f; } /* DojoGo!: green, with the date in purple */
+.stage .campaign b { color: #9a63d8; }
 .track { display: inline-flex; animation: slide 60s linear infinite; }
 .ticker:hover .track, .ticker:focus-visible .track, .still .track, .paged:not(.cutting) .track { animation-play-state: paused; }
 .ticker:hover .cancelled, .ticker:focus-visible .cancelled, .still .cancelled { animation: none; }
@@ -55,7 +63,7 @@ html:not(.js) .stage, html:not(.js) .blade { display: none; }
 @keyframes blink { 0%, 50%, 100% { opacity: 1; } 75% { opacity: .25; } }
 @keyframes slide { to { transform: translateX(-50%); } }
 
-.ring { position: absolute; inset: calc(var(--top) + 2.5rem) 0 2.25rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ring { position: absolute; inset: calc(var(--top) + var(--news) + .25rem) 0 2.25rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ring:active { cursor: grabbing; }
 .crest { position: absolute; left: 50%; top: 50%; height: auto; opacity: .15; pointer-events: none; }
 .item { position: absolute; left: 50%; top: 50%; border-radius: 1rem; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -71,7 +79,7 @@ html:not(.js) .stage, html:not(.js) .blade { display: none; }
 .caption > span { display: none; } /* the description shows only on the page (script.js copies it there) */
 .active .caption { opacity: 1; visibility: visible; }
 
-.middle { position: absolute; z-index: 2; left: 50%; top: calc(50% + var(--top) / 2 - 1.125rem); width: min(44%, 28rem); translate: -50% -50%; text-align: center; font-weight: 700; text-decoration: none; }
+.middle { position: absolute; z-index: 2; left: 50%; top: calc(50% + (var(--top) + var(--news)) / 2 - 2.25rem); width: min(44%, 28rem); translate: -50% -50%; text-align: center; font-weight: 700; text-decoration: none; }
 .messages { display: grid; align-items: end; }
 .messages > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .25s; }
 .messages .active { visibility: visible; opacity: 1; }
@@ -176,6 +184,7 @@ td.event { color: #fff; background: var(--blue); font-weight: 400; }
 td.on.event { background: linear-gradient(var(--indigo) calc(100% - 1.25rem), var(--blue) 0); } /* practice still on */
 .coming ul { margin: .5rem 0 2.25rem; padding: 0; list-style: none; }
 .coming li { padding: .6rem 0 .6rem 1.9rem; border-top: 1px solid var(--rule); background: linear-gradient(var(--blue), var(--blue)) 0 1.05rem / 1rem 1rem no-repeat; }
+.coming li.keiko { background-image: linear-gradient(var(--indigo), var(--indigo)); }
 .coming li.campaign { background-image: linear-gradient(var(--gold), var(--gold)); }
 .coming strong { margin-right: .5rem; }
 td a { color: inherit; }
@@ -201,7 +210,7 @@ td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px
   :root { --top: 6.5rem; }
 }
 @media (max-width: 860px) {
-  :root { --grow: 1.16; }
+  :root { --grow: 1.16; --news: 3.75rem; }
     .middle { width: 42%; }
   .messages strong, h1 { font-size: 1.6rem; white-space: normal; }
   .caption strong { font-size: .875rem; }
@@ -226,12 +235,5 @@ td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
-  .ticker { height: auto; max-height: 4.5rem; padding-inline: var(--pad); line-height: 1.5; white-space: normal; text-align: center; }
-  .track, .half { display: inline; }
-  .ticker.low { display: none; }
-  .half img { width: .9rem; margin: 0 .6rem; vertical-align: -.1em; }
-  .half img:last-child { display: none; }
-}
-@media (prefers-reduced-motion: reduce) and (max-width: 1400px) { /* one line to swipe */
-  .ticker { overflow-x: auto; white-space: nowrap; text-align: left; line-height: 2.25rem; }
+  .ticker { display: none; } /* the top bar has the same announcements */
 }

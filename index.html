@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <script>
   // Pick the language before the page draws: saved choice first, then the browser's.
   let saved; try { saved = localStorage.getItem('lang') } catch {}
@@ -45,8 +45,12 @@
 <div class="layout">
   <!-- The ring: each piece of gear opens a page.  -->
   <div class="stage">
-    <a class="ticker" href="#calendar"><span class="track"></span></a>
-    <a class="ticker low" href="#calendar" aria-hidden="true" tabindex="-1"><span class="track"></span></a>
+    <div class="top" role="group" aria-label="Announcements / お知らせ">
+      <button type="button" data-flip="-1" aria-label="Previous announcement / 前のお知らせ">←</button>
+      <a class="say" href="#calendar"></a>
+      <button type="button" data-flip="1" aria-label="Next announcement / 次のお知らせ">→</button>
+    </div>
+    <a class="ticker" href="#calendar" aria-hidden="true" tabindex="-1"><span class="track"></span></a>
     <div class="ring">
       <img class="crest" src="images/kamon-ink.webp" width="900" height="900" alt="Miyoga family kamon" draggable="false">
       <a class="item" href="#home" style="--foot:.88">
@@ -329,7 +333,7 @@
       <h2><span class="en">Members</span><span class="ja" lang="ja">メンバー</span></h2>
       <!-- To add a photo, put it in images/ and change that person's src. Square photos work best. -->
       <ul class="people">
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>JT</strong> <span class="en">Leader</span><span class="ja" lang="ja">リーダー</span></li>
+        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>Jason Toy</strong> <span class="en">Leader</span><span class="ja" lang="ja">リーダー</span></li>
         <li><img src="images/member.svg" width="400" height="400" alt=""><strong>VC</strong> <span class="en">Leader</span><span class="ja" lang="ja">リーダー</span></li>
         <li><img src="images/member.svg" width="400" height="400" alt=""><strong>MK</strong></li>
         <li><img src="images/member.svg" width="400" height="400" alt=""><strong>LK</strong></li>
@@ -529,6 +533,6 @@
   <button type="button" class="close"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
   <div class="about"></div>
 </dialog>
-<script src="script.js?v=19"></script>
+<script src="script.js?v=21"></script>
 </body>
 </html>
