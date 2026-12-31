@@ -41,9 +41,10 @@ html:not(.js) .stage, html:not(.js) .blade { display: none; }
 .cutting .blade { opacity: 1; }
 /* Announcements under the menu, one at a time, with an arrow on each side */
 .top { position: absolute; z-index: 1; top: var(--top); left: 0; right: 0; height: var(--news); display: grid; grid-template-columns: 2.75rem minmax(0, 46rem) 2.75rem; justify-content: center; background: #ebecef; }
-.top button { font-size: 1.3rem; }
+.top button { display: grid; place-items: center; }
+.top button svg { width: .75rem; fill: currentColor; }
 .top button:hover { color: #5a6ba6; }
-.top button[hidden] { display: block; visibility: hidden; }
+.top button[hidden] { visibility: hidden; }
 .say { position: relative; overflow: hidden; font-size: 1.1875rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
 .message { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; text-wrap: balance; }
 /* The line that keeps moving at the bottom */

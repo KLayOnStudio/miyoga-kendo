@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 <script>
   // Pick the language before the page draws: saved choice first, then the browser's.
   let saved; try { saved = localStorage.getItem('lang') } catch {}
@@ -46,9 +46,9 @@
   <!-- The ring: each piece of gear opens a page.  -->
   <div class="stage">
     <div class="top" role="group" aria-label="Announcements / お知らせ">
-      <button type="button" data-flip="-1" aria-label="Previous announcement / 前のお知らせ">←</button>
+      <button type="button" data-flip="-1" aria-label="Previous announcement / 前のお知らせ"><svg aria-hidden="true" viewBox="0 0 12 16"><path d="M11 1v14L1 8z"/></svg></button>
       <a class="say" href="#calendar"></a>
-      <button type="button" data-flip="1" aria-label="Next announcement / 次のお知らせ">→</button>
+      <button type="button" data-flip="1" aria-label="Next announcement / 次のお知らせ"><svg aria-hidden="true" viewBox="0 0 12 16"><path d="M1 1v14l10-7z"/></svg></button>
     </div>
     <a class="ticker" href="#calendar" aria-hidden="true" tabindex="-1"><span class="track"></span></a>
     <div class="ring">
