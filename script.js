@@ -396,6 +396,7 @@ waitNews(HOLD);
 // JT: { since: 2015, waza: { en: 'Men', ja: '面' }, tenugui: 10, word: { en: '平常心 heijoshin, a calm mind', ja: '平常心' }, stats: [3, 4, 3, 5, 4] }
 const profiles = {
   'Jason Toy': { since: 2013, waza: { en: 'Do', ja: '胴' }, word: { en: 'Ken wa shunsoku <span lang="ja">剣是瞬息</span>', ja: '剣是瞬息' } },
+  'Lae Un Kim': { since: 2018, waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: 'Reflect when you strike, give thanks when you are struck <span lang="ja"><span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span></span>', ja: '<span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span>' } },
 };
 // Stats go from 1 to 5, in this order
 const statNames = [

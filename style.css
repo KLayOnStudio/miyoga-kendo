@@ -145,6 +145,7 @@ ol li { padding: .2rem 0 .2rem .25rem; }
 .has-card { position: relative; }
 .has-card button { padding: 0; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .has-card button::after { content: ""; position: absolute; inset: 0; } /* the whole member can be tapped */
+.phrase { display: inline-block; } /* never broken in the middle */
 .has-card dl { margin-top: .3rem; }
 .has-card dl div { display: block; padding: 0; border: 0; font-size: .875rem; line-height: 1.55; }
 .has-card dt, .has-card dd { display: inline; }
