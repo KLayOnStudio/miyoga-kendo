@@ -162,7 +162,7 @@ ol li { padding: .2rem 0 .2rem .25rem; }
 .links a { font: 500 1.25rem/1.4 var(--mincho); }
 .thumb { display: block; width: 100%; height: auto; border-radius: 22%; }
 
-.month { display: flex; justify-content: space-between; align-items: center; }
+.month { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
 .month button { width: 2.75rem; height: 2.75rem; font-size: 1.3rem; }
 table { width: 100%; margin-bottom: 1.25rem; border-collapse: collapse; table-layout: fixed; text-align: center; }
 th { padding: .5rem 0; font-size: .875rem; font-weight: 400; }
