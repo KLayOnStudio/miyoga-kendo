@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=25">
 <script>
   // Pick the language before the page draws: saved choice first, then the browser's.
   let saved; try { saved = localStorage.getItem('lang') } catch {}
@@ -34,6 +34,7 @@
     <a href="#faq"><span class="en">FAQs</span><span class="ja" lang="ja">FAQ</span></a>
     <a href="#resources"><span class="en">Resources</span><span class="ja" lang="ja">おすすめ</span></a>
     <a href="#card"><span class="en">Dojo Card</span><span class="ja" lang="ja">稽古カード</span></a>
+    <a href="#results"><span class="en">Results</span><span class="ja" lang="ja">大会・審査</span></a>
   </nav>
   <div class="switch" role="group" aria-label="Language / 言語">
     <button type="button" data-lang="en" lang="en">English</button>
@@ -187,6 +188,21 @@
       </svg>
       <b><span class="en">Dojo Card</span><span class="ja" lang="ja">稽古カード</span></b>
       <span class="caption"><strong><span lang="ja">審判旗</span> <span class="en">Shinpan flags</span></strong><span class="en">Raised by the judges to award a point</span><span class="ja" lang="ja">審判が一本を示すときに揚げる旗</span></span></a>
+      <a class="item" href="#results" style="--foot:.95">
+      <svg id="gear-tasuki" aria-hidden="true" viewBox="0 0 400 400">
+        <g transform="translate(186 30) rotate(9)" stroke="#8a2520" stroke-width="3" stroke-linejoin="round">
+          <path fill="#8f2823" d="M-32 12Q-32 2-20 2H22Q34 2 34 12C38 120 50 220 56 322L-8 334C-12 220-28 120-32 12z"/>
+          <path fill="#b3322c" d="M-34 14Q-34 2-22 2H22Q34 2 34 14C32 120 26 220 24 338L-44 330C-42 220-36 120-34 14z"/>
+          <path fill="none" stroke="#8a2520" stroke-width="2" d="M-26 16C-28 120-34 220-36 322M26 16C24 120 18 220 16 328"/>
+        </g>
+        <g transform="translate(214 30) rotate(-3)" stroke="#8d93a3" stroke-width="3" stroke-linejoin="round">
+          <path fill="#e3e5ea" d="M-32 12Q-32 2-20 2H22Q34 2 34 12C38 120 50 220 56 322L-8 334C-12 220-28 120-32 12z"/>
+          <path fill="#fff" d="M-34 14Q-34 2-22 2H22Q34 2 34 14C32 120 26 220 24 338L-44 330C-42 220-36 120-34 14z"/>
+          <path fill="none" stroke="#c5c8d0" stroke-width="2" d="M-26 16C-28 120-34 220-36 322M26 16C24 120 18 220 16 328"/>
+        </g>
+      </svg>
+      <b><span class="en">Results</span><span class="ja" lang="ja">大会・審査</span></b>
+      <span class="caption"><strong><span lang="ja">目印</span> <span class="en">Mejirushi</span></strong><span class="en">Red or white ribbon worn on the back in a match, also called a tasuki</span><span class="ja" lang="ja">試合で背中に付ける紅白のたすき</span></span></a>
     </div>
     <a class="middle" href="#home">
       <div class="messages">
@@ -200,6 +216,7 @@
         <div data-for="faq"><strong><span class="en">FAQs</span><span class="ja" lang="ja">FAQ</span></strong></div>
         <div data-for="resources"><strong><span class="en">Resources</span><span class="ja" lang="ja">おすすめ</span></strong></div>
         <div data-for="card"><strong><span class="en">Dojo Card</span><span class="ja" lang="ja">稽古カード</span></strong></div>
+        <div data-for="results"><strong><span class="en">Results</span><span class="ja" lang="ja">大会・審査</span></strong></div>
         <div data-for="calendar"><strong><span class="en">Calendar</span><span class="ja" lang="ja">スケジュール</span></strong></div>
       </div>
       <svg aria-hidden="true" class="shinai" viewBox="0 0 1200 120"><g transform="matrix(0 1 -1 0 1200 0)">
@@ -262,6 +279,30 @@
         <h3><span class="en">Coming up</span><span class="ja" lang="ja">今後の予定</span></h3>
         <ul></ul>
       </div>
+      <div class="taikai" data-until="2027-02-14">
+        <h3><span class="en">Detroit Open Taikai and seminar</span><span class="ja" lang="ja">デトロイト大会・講習会</span></h3>
+        <p><span class="en">The 29th Detroit Open, hosted by Detroit Kendo Dojo, with a shinsa and a seminar the day before.</span><span class="ja" lang="ja">デトロイト剣道道場が主催する第29回大会です。前日に審査と講習会があります。</span> <a href="https://detroitkendodojo.com/pages/detroit_open_taikai/"><span class="en">Full details and forms</span><span class="ja" lang="ja">詳細と申し込み（英語）</span></a></p>
+        <h4><span class="en">Deadlines</span><span class="ja" lang="ja">締切</span></h4>
+        <dl>
+        <div><dt><span class="en">January 17</span><span class="ja" lang="ja">1月17日</span></dt><dd><span class="en">Our dojo signs up. The leaders do this.</span><span class="ja" lang="ja">道場としての申し込み。リーダーが行います。</span></dd></div>
+        <div><dt><span class="en">January 30</span><span class="ja" lang="ja">1月30日</span></dt><dd><span class="en">Names for the taikai, seminar and lunch, through the leaders. For the shinsa, each person sends their own <a href="https://forms.gle/LvTZU1DuBsukXiBy9">application</a>.</span><span class="ja" lang="ja">大会・講習会・弁当の参加者登録（リーダーが行います）。審査は<a href="https://forms.gle/LvTZU1DuBsukXiBy9">各自で申し込み</a>。</span></dd></div>
+        <div><dt><span class="en">January 31</span><span class="ja" lang="ja">1月31日</span></dt><dd><span class="en">Everyone in the taikai or seminar sends the <a href="https://forms.gle/4rA82wcqzkzxKY3g7">waiver</a>.</span><span class="ja" lang="ja">大会・講習会に出る方は全員、<a href="https://forms.gle/4rA82wcqzkzxKY3g7">同意書</a>を提出。</span></dd></div>
+        <div><dt><span class="en">February 1</span><span class="ja" lang="ja">2月1日</span></dt><dd><span class="en">Payment, made by the dojo for everyone. Please pay our leaders before then.</span><span class="ja" lang="ja">道場がまとめて支払います。それまでにリーダーへお支払いください。</span></dd></div>
+        </dl>
+        <h4><span class="en">Schedule</span><span class="ja" lang="ja">日程</span></h4>
+        <dl>
+        <div><dt><span class="en">Saturday, February 13</span><span class="ja" lang="ja">2月13日（土）</span></dt><dd><span class="en">Shinsa 9:20–11:40 AM, check-in from 8:10<br>Seminar 12:20–5:00 PM, check-in from 11:00</span><span class="ja" lang="ja">審査 9:20–11:40 AM（受付 8:10から）<br>講習会 12:20–5:00 PM（受付 11:00から）</span></dd></div>
+        <div><dt><span class="en">Sunday, February 14</span><span class="ja" lang="ja">2月14日（日）</span></dt><dd><span class="en">Taikai 7:30 AM–5:30 PM, check-in 6:30–7:25</span><span class="ja" lang="ja">大会 7:30 AM–5:30 PM（受付 6:30–7:25）</span></dd></div>
+        <div><dt><span class="en">Where</span><span class="ja" lang="ja">会場</span></dt><dd><span class="en">Wylie E. Groves High School, 20500 W 13 Mile Rd, Beverly Hills, MI 48025</span><span class="ja" lang="ja">Wylie E. Groves High School, 20500 W 13 Mile Rd, Beverly Hills, MI 48025</span></dd></div>
+        </dl>
+        <h4><span class="en">Fees</span><span class="ja" lang="ja">参加費</span></h4>
+        <dl>
+        <div><dt><span class="en">Taikai</span><span class="ja" lang="ja">大会</span></dt><dd><span class="en">$70, or $35 for ages 17 and under</span><span class="ja" lang="ja">$70（17歳以下 $35）</span></dd></div>
+        <div><dt><span class="en">Seminar</span><span class="ja" lang="ja">講習会</span></dt><dd><span class="en">$40, or $25 for ages 17 and under</span><span class="ja" lang="ja">$40（17歳以下 $25）</span></dd></div>
+        <div><dt><span class="en">Bento</span><span class="ja" lang="ja">弁当</span></dt><dd><span class="en">$18, on Sunday</span><span class="ja" lang="ja">$18（日曜日）</span></dd></div>
+        </dl>
+        <p><span class="en">Bring your own mejirushi.</span><span class="ja" lang="ja">目印は各自でご用意ください。</span></p>
+      </div>
       <h3><span class="en">Regular practice</span><span class="ja" lang="ja">通常の稽古</span></h3>
       <p><span class="en">Friday: 7:30–9:30 PM, Collective Dance Fitness, Wicker Park<br>Sunday: 9:00–10:30 AM, The Rooted Space, Ravenswood</span><span class="ja" lang="ja">金曜日 7:30–9:30 PM、Collective Dance Fitness（ウィッカーパーク）<br>日曜日 9:00–10:30 AM、The Rooted Space（レイブンズウッド）</span></p>
       <p><span class="en">These are our regular practice days. Around holidays, please check with us first.</span><span class="ja" lang="ja">通常の稽古日を表示しています。祝日の前後は、事前にご確認ください。</span></p>
@@ -298,7 +339,17 @@
         <li><img src="images/member.svg" width="400" height="400" alt=""><strong>OK</strong> <span class="en">3 kyu</span><span class="ja" lang="ja">三級</span></li>
         <li><img src="images/member.svg" width="400" height="400" alt=""><strong>AA</strong> <span class="en">6 kyu</span><span class="ja" lang="ja">六級</span></li>
       </ul>
+      <h3><span class="en">Kenyu <span lang="ja">剣友</span>: friends of Miyoga</span><span class="ja" lang="ja">剣友</span></h3>
+      <p><span class="en">They trained with us, moved away, and are still part of the family.</span><span class="ja" lang="ja">茗荷で共に稽古し、今は離れた土地で暮らす仲間たちです。</span></p>
+      <ul class="people friends">
+        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>PS</strong> <span class="en">2 dan</span><span class="ja" lang="ja">二段</span></li>
+        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>JZ</strong> <span class="en">2 dan</span><span class="ja" lang="ja">二段</span></li>
+        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>MF</strong> <span class="en">1 kyu</span><span class="ja" lang="ja">一級</span></li>
+        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>HY</strong> <span class="en">3 kyu</span><span class="ja" lang="ja">三級</span></li>
+        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>TW</strong> <span class="en">3 kyu</span><span class="ja" lang="ja">三級</span></li>
+      </ul>
     </section>
+
 
     <section id="beginners">
       <h2><span class="en">Beginners</span><span class="ja" lang="ja">始めたい方へ</span></h2>
@@ -447,6 +498,19 @@
       </svg>
       <p class="powered" lang="en">Powered by <a href="https://klayonstudio.com/">KLayOn Studio</a></p>
     </section>
+
+    <section id="results">
+      <h2><span class="en">Results</span><span class="ja" lang="ja">大会・審査</span></h2>
+      <p><span class="en">Tournaments, rank exams and refereeing by our members.</span><span class="ja" lang="ja">大会、審査、審判など、会員の記録です。</span></p>
+      <!-- Newest first. One post:
+      <article class="post">
+        <time datetime="2027-02-14"><span class="en">February 14, 2027</span><span class="ja" lang="ja">2027年2月14日</span></time>
+        <h3><span class="en">Title</span><span class="ja" lang="ja">題名</span></h3>
+        <img src="images/photo.jpg" alt="">
+        <p><span class="en">Text</span><span class="ja" lang="ja">本文</span></p>
+      </article> -->
+      <p class="first"><span class="en">Our first posts are coming soon.</span><span class="ja" lang="ja">最初の記事は近日公開します。</span></p>
+    </section>
     </div>
   </main>
 </div>
@@ -460,6 +524,10 @@
         <path stroke="#d9a81e" stroke-width="5" d="M49 50 45 892"/><rect x="4" y="874" width="112" height="22" rx="9" fill="#cb8238" stroke="#8f5317" stroke-width="3"/>
       </g></svg>
 
-<script src="script.js?v=12"></script>
+<dialog class="profile">
+  <button type="button" class="close"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  <div class="about"></div>
+</dialog>
+<script src="script.js?v=18"></script>
 </body>
 </html>

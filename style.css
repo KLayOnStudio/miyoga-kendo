@@ -127,6 +127,30 @@ ol li { padding: .2rem 0 .2rem .25rem; }
 .people img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: .6rem; }
 .people strong { display: block; font: 500 1.3rem/1.4 var(--mincho); }
 .card { display: block; width: min(100%, 25rem); height: auto; margin-top: 1.25rem; }
+.post { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.post time { font-size: .9375rem; }
+.post h3 { font-size: 1.5rem; }
+.post img { display: block; width: 100%; height: auto; margin-top: .75rem; }
+.post p { margin-top: .5rem; }
+.friends { margin-top: 1.25rem; }
+.has-card { position: relative; }
+.has-card button { padding: 0; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.has-card button::after { content: ""; position: absolute; inset: 0; } /* the whole member can be tapped */
+.has-card dl { margin-top: .3rem; }
+.has-card dl div { display: block; padding: 0; border: 0; font-size: .875rem; line-height: 1.55; }
+.has-card dt, .has-card dd { display: inline; }
+.has-card dt { margin-right: .4rem; color: #59607a; }
+.profile { margin: auto; width: min(100% - 2rem, 25rem); max-height: calc(100% - 2rem); padding: 1.75rem; border: 1px solid var(--ink); border-radius: .9rem; background: var(--paper); color: var(--ink); overflow-y: auto; }
+.profile::backdrop { background: rgb(0 8 26 / .55); }
+.profile h3 { font-size: 2rem; line-height: 1.2; }
+.profile .about > svg { display: block; width: 100%; height: auto; margin: 1rem 0 .5rem; }
+.profile .grid { fill: none; stroke: #c5c9d6; stroke-width: 1; }
+.profile .shape { fill: rgb(31 44 92 / .3); stroke: var(--indigo); stroke-width: 2.5; stroke-linejoin: round; }
+.profile text { fill: var(--ink); font-size: 14px; }
+.profile .sign { font: 700 19px var(--mincho); fill: #b3322c; }
+.profile .unknown { font: 700 72px var(--mincho); fill: var(--indigo); opacity: .45; }
+.profile .close { position: absolute; top: .75rem; right: .75rem; width: 2.75rem; height: 2.75rem; padding: .8rem; }
+.profile .close svg { display: block; width: 100%; stroke: var(--ink); stroke-width: 2; }
 .powered { margin-top: 1rem; font-size: .9375rem; }
 .maker { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.25rem; margin-top: 1.25rem; }
 .maker + .maker { padding-top: 1.25rem; border-top: 1px solid var(--rule); }
@@ -149,10 +173,18 @@ td.off { color: #b3243f; background: #fbdfe4; font-weight: 700; }
 td.campaign { background: var(--gold); }
 td.on.campaign { background: linear-gradient(var(--indigo) calc(100% - .4rem), var(--gold) 0); }
 td.event { color: #fff; background: var(--blue); font-weight: 400; }
+td.on.event { background: linear-gradient(var(--indigo) calc(100% - 1.25rem), var(--blue) 0); } /* practice still on */
 .coming ul { margin: .5rem 0 2.25rem; padding: 0; list-style: none; }
 .coming li { padding: .6rem 0 .6rem 1.9rem; border-top: 1px solid var(--rule); background: linear-gradient(var(--blue), var(--blue)) 0 1.05rem / 1rem 1rem no-repeat; }
 .coming li.campaign { background-image: linear-gradient(var(--gold), var(--gold)); }
 .coming strong { margin-right: .5rem; }
+td a { color: inherit; }
+td.due a[title] { display: inline-block; margin-top: .15rem; padding: .1rem .35rem; line-height: 1.2; border-radius: .2rem; color: #fff; background: #b3243f; text-decoration: none; }
+.coming li.due { background-image: linear-gradient(#b3243f, #b3243f); }
+.taikai { margin-bottom: 2.25rem; }
+.taikai h4 { margin-top: 1.25rem; font: 500 1.1rem/1.5 var(--mincho); }
+.taikai p { margin-top: .5rem; }
+.taikai dl { margin-top: .4rem; }
 td[aria-current] { font-weight: 700; box-shadow: inset 0 0 0 3px var(--ink); }
 td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px var(--paper); }
 
@@ -183,6 +215,7 @@ td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px
 }
 @media (max-width: 600px) { /* the menu takes two lines on a phone */
   nav { justify-content: flex-start; gap: 0 1.25rem; font-size: .9375rem; }
+  html[lang="ja"] nav { gap: 0 .8rem; font-size: .8125rem; }
   nav a { padding: .25rem 0; }
   :root { --top: 7.75rem; }
 }
@@ -199,6 +232,6 @@ td.on[aria-current] { box-shadow: inset 0 0 0 2px var(--indigo), inset 0 0 0 4px
   .half img { width: .9rem; margin: 0 .6rem; vertical-align: -.1em; }
   .half img:last-child { display: none; }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 860px) { /* one line to swipe */
+@media (prefers-reduced-motion: reduce) and (max-width: 1400px) { /* one line to swipe */
   .ticker { overflow-x: auto; white-space: nowrap; text-align: left; line-height: 2.25rem; }
 }

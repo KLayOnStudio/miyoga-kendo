@@ -144,7 +144,7 @@ function frame(now) {
   reach += (1 - reach) * Math.min(1, dt * 3); // the gear opens out from the middle on arrival
 
   const w = ring.clientWidth, h = ring.clientHeight;
-  const size = Math.min(h * .25, w * .27);
+  const size = Math.min(h * .225, w * .25);
   const ry = h / 2 - size * .61 - 54 + LIFT; // leaves room for a caption under the lowest piece
   const rx = Math.min(w / 2 - size * .5, ry * 1.75);
   const tall = Math.min(ry, rx * 1.55);
@@ -211,10 +211,19 @@ const announcements = [];
 // Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
 const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-01-03', '2027-02-14'];
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
+const taikaiPage = 'https://detroitkendodojo.com/pages/detroit_open_taikai/';
 const events = [
   { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'DojoGo! suburi campaign', ja: 'DojoGo! 素振りキャンペーン' },
-  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit seminar', ja: 'デトロイト講習会', short: { en: 'Seminar', ja: '講習会' } },
-  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit taikai and shinsa (tournament and rank exam)', ja: 'デトロイト大会・審査', short: { en: 'Taikai', ja: '大会' } },
+  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit shinsa (rank exam) and seminar', ja: 'デトロイト審査・講習会', short: { en: 'Shinsa', ja: '審査' }, url: taikaiPage },
+  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit Open Taikai (tournament)', ja: 'デトロイト大会', short: { en: 'Taikai', ja: '大会' }, url: taikaiPage },
+  { from: '2027-05-27', to: '2027-05-30', kind: 'event', en: '20th World Kendo Championships, Nippon Budokan, Tokyo', ja: '第20回世界剣道選手権大会（東京・日本武道館）', short: { en: 'WKC', ja: '世界' }, url: 'https://20wkc.jp/en' },
+];
+// Sign-up deadlines: marked "Due" in the calendar and listed under Coming up
+const deadlines = [
+  { date: '2027-01-17', en: 'Taikai: our dojo signs up (leaders)', ja: '大会：道場の申し込み締切（リーダー）', url: taikaiPage },
+  { date: '2027-01-30', en: 'Taikai, seminar and shinsa sign-ups due', ja: '大会・講習会・審査の申し込み締切', url: taikaiPage },
+  { date: '2027-01-31', en: 'Taikai and seminar waiver due', ja: '大会・講習会の同意書締切', url: taikaiPage },
+  { date: '2027-02-01', en: 'Taikai and seminar payment due', ja: '大会・講習会の支払い締切', url: taikaiPage },
 ];
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 let [year, month] = today.split('-').map(Number);
@@ -235,8 +244,11 @@ function drawCalendar() {
       const off = practice[w] && noPractice.includes(date);
       const note = off ? (lang === 'ja' ? '休み' : 'Off') : practice[w];
       const event = events.find(e => e.from <= date && date <= e.to);
-      const kinds = [note && (off ? 'off' : 'on'), event?.kind].filter(Boolean).join(' ');
-      const labels = [note, event?.short?.[lang]].filter(Boolean).map(t => `<small>${t}</small>`).join('');
+      const due = deadlines.find(e => e.date === date);
+      const kinds = [note && (off ? 'off' : 'on'), event?.kind, due && 'due'].filter(Boolean).join(' ');
+      const short = event?.short?.[lang];
+      const labels = [note, short && (event.url ? `<a href="${event.url}">${short}</a>` : short),
+        due && `<a href="${due.url}" title="${due[lang]}">${lang === 'ja' ? '締切' : 'Due'}</a>`].filter(Boolean).map(t => `<small>${t}</small>`).join('');
       html += `<td class="${kinds}"${event ? ` title="${event[lang]}"` : ''}${date === today ? ' aria-current="date"' : ''}>${n}${labels}</td>`;
     }
     html += '</tr>';
@@ -252,12 +264,14 @@ document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click'
 
 // Everything that has not finished yet, whichever month is showing
 function listEvents() {
-  const lang = root.lang, next = events.filter(e => e.to >= today);
+  const lang = root.lang, next = [...events, ...deadlines.map(e => ({ ...e, from: e.date, to: e.date, kind: 'due' }))]
+    .filter(e => e.to >= today).sort((a, b) => a.from < b.from ? -1 : 1);
   const format = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric' });
   const day = d => format.format(new Date(`${d}T12:00`));
   document.querySelector('.coming').hidden = !next.length;
+  document.querySelectorAll('[data-until]').forEach(el => { el.hidden = el.dataset.until < today; });
   document.querySelector('.coming ul').innerHTML = next.map(e =>
-    `<li class="${e.kind}"><strong>${day(e.from)}${e.to > e.from ? `–${day(e.to)}` : ''}</strong> ${e[lang]}</li>`).join('');
+    `<li class="${e.kind}"><strong>${day(e.from)}${e.to > e.from ? `–${day(e.to)}` : ''}</strong> ${e.url ? `<a href="${e.url}">${e[lang]}</a>` : e[lang]}</li>`).join('');
 }
 
 // Announce days off from two weeks ahead until the day has passed
@@ -338,3 +352,48 @@ langs.forEach(b => b.addEventListener('click', () => {
 setLang(root.lang);
 openPage();
 requestAnimationFrame(frame);
+
+// Character cards. Tap a member to see theirs. The key is the name shown on the page; anything left out shows as "?".
+// JT: { since: 2015, waza: { en: 'Men', ja: '面' }, tenugui: 10, word: { en: '平常心 heijoshin, a calm mind', ja: '平常心' }, stats: [3, 4, 3, 5, 4] }
+const profiles = {};
+// Stats go from 1 to 5, in this order
+const statNames = [
+  { sign: '気', en: 'Spirit', ja: '気合' }, { sign: '剣', en: 'Strike', ja: '打突' }, { sign: '体', en: 'Footwork', ja: '足さばき' },
+  { sign: '攻', en: 'Seme', ja: '攻め' }, { sign: '残', en: 'Zanshin', ja: '残心' }];
+const card = document.querySelector('.profile');
+function pentagon(stats, lang) {
+  const at = (i, r) => [Math.sin(i * Math.PI * .4) * r, -Math.cos(i * Math.PI * .4) * r];
+  const shape = r => statNames.map((_, i) => at(i, r(i)).map(n => n.toFixed(1)).join()).join(' ');
+  return `<svg viewBox="-165 -135 330 262" role="img" aria-label="${statNames.map((n, i) => `${n[lang]} ${stats ? stats[i] : '?'}/5`).join(', ')}">`
+    + [1, 2, 3, 4, 5].map(n => `<polygon class="grid" points="${shape(() => n * 18)}"/>`).join('')
+    + statNames.map((_, i) => `<path class="grid" d="M0 0L${at(i, 90)}"/>`).join('')
+    + (stats ? `<polygon class="shape" points="${shape(i => stats[i] * 18)}"/>` : '<text class="unknown" y="26" text-anchor="middle">?</text>')
+    + statNames.map((n, i) => {
+      const [x, y] = at(i, 112), side = ['middle', 'start', 'start', 'end', 'end'][i];
+      return `<text x="${x * (i === 1 || i === 4 ? .9 : 1)}" y="${y + (i ? 2 : 4)}" text-anchor="${side}"><tspan class="sign">${n.sign}</tspan> ${n[lang]}</text>`;
+    }).join('') + '</svg>';
+}
+// Label and answer in one language
+const facts = {
+  since: (w, ja) => ja ? ['入会', w.since && `${w.since}年`] : ['Member since', w.since],
+  waza: (w, ja) => ja ? ['得意技', w.waza?.ja] : ['Favorite waza', w.waza?.en],
+  word: (w, ja) => ja ? ['好きな言葉', w.word?.ja] : ['Words to train by', w.word?.en],
+  tenugui: (w, ja) => ja ? ['手拭の数', w.tenugui != null && `${w.tenugui}枚`] : ['Tenugui owned', w.tenugui?.toString()]
+};
+const list = (who, names, ja) => `<dl>${names.map(n => facts[n](who, ja)).map(([k, v]) => `<div><dt>${k}</dt><dd>${v || '?'}</dd></div>`).join('')}</dl>`;
+function openCard(li, name) {
+  const lang = root.lang, ja = lang === 'ja', who = profiles[name] || {};
+  card.querySelector('.about').innerHTML = `<h3>${name}</h3><p>${li.querySelector(`:scope > .${lang}`)?.textContent || ''}</p>`
+    + pentagon(who.stats, lang) + list(who, ['since', 'waza', 'word', 'tenugui'], ja);
+  card.querySelector('.close').setAttribute('aria-label', ja ? '閉じる' : 'Close');
+  card.showModal();
+}
+document.querySelectorAll('.people li').forEach(li => {
+  const strong = li.querySelector('strong'), name = strong.textContent, who = profiles[name] || {};
+  li.classList.add('has-card');
+  strong.innerHTML = `<button type="button" aria-haspopup="dialog">${name}</button>`;
+  strong.firstChild.addEventListener('click', () => openCard(li, name));
+  const brief = ['since', 'waza', 'word'];
+  li.insertAdjacentHTML('beforeend', `<div class="en">${list(who, brief)}</div><div class="ja" lang="ja">${list(who, brief, true)}</div>`);
+});
+card.addEventListener('click', e => { if (e.target === card || e.target.closest('.close')) card.close(); });
