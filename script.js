@@ -213,8 +213,8 @@ const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-01-03', '202
 // Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
 const events = [
   { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'DojoGo! suburi campaign', ja: 'DojoGo! 素振りキャンペーン' },
-  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit seminar', ja: 'デトロイト講習会', short: { en: 'Seminar', ja: '講習会' } },
-  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit taikai and shinsa (tournament and rank exam)', ja: 'デトロイト大会・審査', short: { en: 'Taikai', ja: '大会' } },
+  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit shinsa (rank exam) and seminar', ja: 'デトロイト審査・講習会', short: { en: 'Shinsa', ja: '審査' } },
+  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit Open Taikai (tournament)', ja: 'デトロイト大会', short: { en: 'Taikai', ja: '大会' } },
 ];
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 let [year, month] = today.split('-').map(Number);
