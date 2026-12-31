@@ -383,7 +383,7 @@ const facts = {
 const list = (who, names, ja) => `<dl>${names.map(n => facts[n](who, ja)).map(([k, v]) => `<div><dt>${k}</dt><dd>${v || '?'}</dd></div>`).join('')}</dl>`;
 function openCard(li, name) {
   const lang = root.lang, ja = lang === 'ja', who = profiles[name] || {};
-  card.querySelector('.about').innerHTML = `<h3>${name}</h3><p>${li.querySelector(`:scope > .${lang}`)?.textContent || ''}</p>`
+  card.querySelector('.about').innerHTML = `<h3>${name}</h3><p>${li.querySelector(`:scope > span.${lang}`)?.textContent || ''}</p>`
     + pentagon(who.stats, lang) + list(who, ['since', 'waza', 'word', 'tenugui'], ja);
   card.querySelector('.close').setAttribute('aria-label', ja ? '閉じる' : 'Close');
   card.showModal();
