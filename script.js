@@ -398,7 +398,7 @@ const profiles = {
   'Jason Toy': { since: 2013, waza: { en: 'Do', ja: '胴' }, word: { en: 'Ken wa shunsoku <span lang="ja">剣是瞬息</span>', ja: '剣是瞬息' } },
   'Moon Kim': { waza: { en: 'Men kaeshi do', ja: '面返し胴' }, word: { en: 'Beer after kendo is the best', ja: '<span class="phrase">稽古後の麦酒に</span><span class="phrase">勝るものなし</span>' } },
   'Robert Porter': { waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: 'Attack without fear of getting hit!', ja: '<span class="phrase">身を捨ててこそ</span><span class="phrase">浮かぶ瀬もあれ</span>' } },
-  'Lae Un Kim': { since: 2018, waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: '<span class="phrase">In striking, reflection.</span> <span class="phrase">In being struck, gratitude.</span> <span lang="ja"><span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span></span>', ja: '<span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span>' } },
+  'Lae Un Kim': { since: 2018, waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: '<span class="phrase">Strike true, then reflect.</span> <span class="phrase">Be struck, then give thanks.</span> <span lang="ja"><span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span></span>', ja: '<span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span>' } },
 };
 // Stats go from 1 to 5, in this order
 const statNames = [
