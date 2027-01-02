@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <script>
   // Pick the language before the page draws: saved choice first, then the browser's.
   let saved; try { saved = localStorage.getItem('lang') } catch {}
@@ -331,33 +331,17 @@
 
     <section id="members">
       <h2><span class="en">Members</span><span class="ja" lang="ja">メンバー</span></h2>
-      <!-- To add a photo, put it in images/ and change that person's src. Square photos work best. -->
-      <ul class="people">
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>Jason Toy</strong> <span class="en">Leader</span><span class="ja" lang="ja">リーダー</span></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>VC</strong> <span class="en">Leader</span><span class="ja" lang="ja">リーダー</span></li>
-        <li><img src="images/moon-kim.jpg" width="400" height="400" alt=""><strong>Moon Kim</strong> <span class="en">2 dan</span><span class="ja" lang="ja">二段</span></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>Lae Un Kim</strong> <span class="en">2 dan</span><span class="ja" lang="ja">二段</span></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>Robert Porter</strong> <span class="en">1 kyu</span><span class="ja" lang="ja">一級</span></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>SK</strong></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>WI</strong></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>OK</strong></li>
-        <li><img src="images/member.svg" width="400" height="400" alt=""><strong>AA</strong></li>
-      </ul>
+      <!-- The people come from content.js and the edit page; script.js draws them here. -->
+      <ul class="people"></ul>
       <h3><span class="en">Kenyu <span lang="ja">剣友</span>: friends of Miyoga</span><span class="ja" lang="ja">剣友</span></h3>
       <p><span class="en">They trained with us, moved away, and are still part of the family.</span><span class="ja" lang="ja">茗荷で共に稽古し、今は離れた土地で暮らす仲間たちです。</span></p>
-      <ul class="people friends">
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>PS</strong></li>
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>JZ</strong></li>
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>MF</strong></li>
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>HY</strong></li>
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>TW</strong></li>
-        <li><img src="images/friend.svg" width="400" height="400" alt=""><strong>OF</strong></li>
-      </ul>
+      <ul class="people friends"></ul>
     </section>
 
 
     <section id="beginners">
       <h2><span class="en">Beginners</span><span class="ja" lang="ja">始めたい方へ</span></h2>
+      <p class="next-class" hidden></p>
       <p><span class="en">No experience is needed. We hold a beginners’ class every quarter for everyone new. If you’d like to start in between, email us and we can arrange something.</span><span class="ja" lang="ja">経験は必要ありません。初めての方を対象に、3か月ごとに初心者クラスを開いています。その間に始めたい方もご相談ください。</span></p>
       <p><span class="en">The series is four Friday sessions. The schedule is flexible: just complete all four within two months of your first class. We provide the shinai.</span><span class="ja" lang="ja">コースは金曜日の全4回です。日程は柔軟に選べますので、初回から2か月以内に4回ご参加ください。竹刀は当会でご用意します。</span></p>
       <h3><span class="en">What to wear</span><span class="ja" lang="ja">服装</span></h3>
@@ -533,6 +517,7 @@
   <button type="button" class="close"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
   <div class="about"></div>
 </dialog>
-<script src="script.js?v=29"></script>
+<script src="content.js?v=3"></script>
+<script src="script.js?v=33"></script>
 </body>
 </html>

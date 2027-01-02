@@ -199,34 +199,61 @@ function labelPause() {
 }
 pause.addEventListener('click', () => { playing = !playing; labelPause(); });
 
-// Calendar: weekday number -> start time. 0 is Sunday, 5 is Friday.
-const practice = { 0: '9:00', 5: '7:30' };
-const details = {
-  0: { ends: '10:30', en: '9:00 AM, Ravenswood', ja: '9:00\u00a0AM、レイブンズウッド' },
-  5: { ends: '21:30', en: '7:30 PM, Wicker Park', ja: '7:30\u00a0PM、ウィッカーパーク' },
-};
-// Extra announcements for the moving line, shown up to and including "until". For example:
-// { until: '2027-01-20', en: 'Seminar sign-up closes January 20', ja: '講習会の申込は1月20日まで' },
-const announcements = [];
-// Days with no practice. Add a date here (year-month-day) to cancel it everywhere on the site.
-const noPractice = ['2026-12-25', '2026-12-27', '2027-01-01', '2027-02-14'];
-// Practices with a name of their own, used in the announcements instead of "Next practice"
-const special = { '2027-01-03': { en: 'First practice of the year', ja: '初稽古' } };
-// Events, in date order. "short" is the label inside the calendar square; kind picks the colour in style.css.
-const taikaiPage = 'https://detroitkendodojo.com/pages/detroit_open_taikai/';
-const events = [
-  { from: '2027-01-05', to: '2027-01-20', kind: 'campaign', en: 'DojoGo! suburi campaign', ja: 'DojoGo! 素振りキャンペーン' },
-  { from: '2027-02-13', to: '2027-02-13', kind: 'event', en: 'Detroit shinsa (rank exam) and seminar', ja: 'デトロイト審査・講習会', short: { en: 'Shinsa', ja: '審査' }, url: taikaiPage },
-  { from: '2027-02-14', to: '2027-02-14', kind: 'event', en: 'Detroit Open Taikai (tournament)', ja: 'デトロイト大会', short: { en: 'Taikai', ja: '大会' }, url: taikaiPage },
-  { from: '2027-05-27', to: '2027-05-30', kind: 'event', en: '20th World Kendo Championships, Nippon Budokan, Tokyo', ja: '第20回世界剣道選手権大会（東京・日本武道館）', short: { en: 'WKC', ja: '世界' }, url: 'https://20wkc.jp/en' },
-];
-// Sign-up deadlines: marked "Due" in the calendar and listed under Coming up
-const deadlines = [
-  { date: '2027-01-17', en: 'Taikai: our dojo signs up (leaders)', ja: '大会：道場の申し込み締切（リーダー）', url: taikaiPage },
-  { date: '2027-01-30', en: 'Taikai, seminar and shinsa sign-ups due', ja: '大会・講習会・審査の申し込み締切', url: taikaiPage },
-  { date: '2027-01-31', en: 'Taikai and seminar waiver due', ja: '大会・講習会の同意書締切', url: taikaiPage },
-  { date: '2027-02-01', en: 'Taikai and seminar payment due', ja: '大会・講習会の支払い締切', url: taikaiPage },
-];
+const builtIn = { ...profiles };
+// Edits made on the edit page replace what is in content.js. Everything is checked and turned into plain text first.
+function useEdits(raw) {
+  if (!raw) return;
+  const text = (t, most = 200) => typeof t === 'string' ? t.trim().slice(0, most).replace(/[&<>"'`]/g, c => `&#${c.charCodeAt()};`) : '';
+  const both = o => { const en = text(o?.en), ja = text(o?.ja); return en || ja ? { en: en || ja, ja: ja || en } : undefined; };
+  const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d);
+  const link = u => /^https?:\/\/[^\s"'<>`]+$/.test(u) ? text(u, 500) : undefined;
+  const number = (n, from, to) => Number.isInteger(n) && n >= from && n <= to ? n : undefined;
+  const swap = (list, next) => list.splice(0, list.length, ...next);
+  const many = v => Array.isArray(v) ? v : [];
+  swap(noPractice, many(raw.noPractice).filter(isDay));
+  const isTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  swap(oneTime, many(raw.oneTime).filter(o => isDay(o.date) && isTime(o.start) && isTime(o.end) && both(o)).map(o => ({ date: o.date, start: o.start, end: o.end, ...both(o) })));
+  beginners.next = isDay(raw.beginners?.next) ? raw.beginners.next : '';
+  swap(announcements, many(raw.announcements).filter(a => isDay(a.until) && both(a)).map(a => ({ until: a.until, ...both(a) })));
+  swap(events, many(raw.events).filter(e => isDay(e.from) && isDay(e.to) && both(e)).map(e =>
+    ({ from: e.from, to: e.to, kind: e.kind === 'campaign' ? 'campaign' : 'event', ...both(e), short: both(e.short), url: link(e.url) })));
+  swap(deadlines, many(raw.deadlines).filter(e => isDay(e.date) && both(e)).map(e => ({ date: e.date, ...both(e), url: link(e.url) })));
+  // The saved list decides who is on the page: new people are added, and anyone missing from it is gone
+  if (raw.profiles && typeof raw.profiles === 'object') {
+    for (const key in profiles) delete profiles[key];
+    for (const [key, p] of Object.entries(raw.profiles).slice(0, 300)) if (p && key !== '__proto__') profiles[text(key, 60)] = { photo: builtIn[key]?.photo, stats: builtIn[key]?.stats,
+      name: text(p.name, 60) || undefined, leader: p.leader === true, friend: p.friend === true, rank: /^([1-6] kyu|[1-8] dan)$/.test(p.rank) ? p.rank : undefined,
+      since: number(p.since, 1950, 2100), tenugui: number(p.tenugui, 0, 999), waza: both(p.waza), word: both(p.word) };
+  }
+}
+// Start with the last edits this browser saw, so the page is right at once and still works if the service is down
+const editsFrom = 'https://miyoga-site-edits.miyoga-edit-service.workers.dev/'; // the read-only service (edit-service/public)
+let lastEdits = null;
+try { lastEdits = localStorage.getItem('miyoga-edits'); useEdits(JSON.parse(lastEdits)); } catch {}
+async function newerEdits() {
+  if (!editsFrom) return;
+  try {
+    const r = await fetch(editsFrom, { signal: AbortSignal.timeout(8000) }), text = await r.text();
+    if (!r.ok || text === lastEdits || !JSON.parse(text)) return;
+    useEdits(JSON.parse(text));
+    lastEdits = text;
+    setLang(root.lang);
+    drawMembers();
+    try { localStorage.setItem('miyoga-edits', text); } catch {}
+  } catch {} // no answer: keep what is showing
+}
+if (!editsFrom) addEventListener('storage', e => { if (e.key === 'miyoga-edits') location.reload(); });
+
+// The practice on one day, or nothing if there is none. One-time changes win over the regular schedule.
+function keiko(date) {
+  if (noPractice.includes(date)) return;
+  const w = new Date(`${date}T12:00`).getDay(), c = oneTime.find(o => o.date === date);
+  if (!c) return practice[w] && { short: practice[w], ...details[w] };
+  const [h, m] = c.start.split(':'), short = `${h % 12 || 12}:${m}`, half = h < 12 ? 'AM' : 'PM';
+  return { short, ends: c.end, en: `${short} ${half}, ${c.en}`, ja: `${short}\u00a0${half}、${c.ja}`, changed: practice[w] ? 'moved' : 'extra' };
+}
+const changedWords = { moved: { en: 'Moved', ja: '変更' }, extra: { en: 'Extra', ja: '追加' } };
+
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 let [year, month] = today.split('-').map(Number);
 month--;
@@ -244,13 +271,13 @@ function drawCalendar() {
       if (n < 1 || n > days) { html += '<td></td>'; continue; }
       const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
       const off = practice[w] && noPractice.includes(date);
-      const note = off ? (lang === 'ja' ? '休み' : 'Off') : practice[w];
+      const k = keiko(date), note = off ? (lang === 'ja' ? '休み' : 'Off') : k?.short;
       const event = events.find(e => e.from <= date && date <= e.to);
       const due = deadlines.find(e => e.date === date);
-      const kinds = [note && (off ? 'off' : 'on'), event?.kind, due && 'due'].filter(Boolean).join(' ');
+      const kinds = [note && (off ? 'off' : 'on'), !(k?.changed && event?.kind === 'campaign') && event?.kind, due && 'due'].filter(Boolean).join(' ');
       const short = event?.short?.[lang];
-      const labels = [note, short && (event.url ? `<a href="${event.url}">${short}</a>` : short),
-        due && `<a href="${due.url}" title="${due[lang]}">${lang === 'ja' ? '締切' : 'Due'}</a>`].filter(Boolean).map(t => `<small>${t}</small>`).join('');
+      const labels = [note, k?.changed && changedWords[k.changed][lang], short && (event.url ? `<a href="${event.url}">${short}</a>` : short),
+        due && `<a href="${due.url || '#calendar'}" title="${due[lang]}">${lang === 'ja' ? '締切' : 'Due'}</a>`].filter(Boolean).map(t => `<small>${t}</small>`).join('');
       html += `<td class="${kinds}"${event ? ` title="${event[lang]}"` : ''}${date === today ? ' aria-current="date"' : ''}>${n}${labels}</td>`;
     }
     html += '</tr>';
@@ -267,7 +294,8 @@ document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click'
 // Everything that has not finished yet, whichever month is showing
 function listEvents() {
   const lang = root.lang, next = [...events, ...deadlines.map(e => ({ ...e, from: e.date, to: e.date, kind: 'due' })),
-    ...Object.entries(special).map(([d, e]) => ({ from: d, to: d, kind: 'keiko', [lang]: `${e[lang]}${lang === 'ja' ? ' ' : ', '}${details[new Date(`${d}T12:00`).getDay()][lang]}` }))]
+    ...(beginners.next && keiko(beginners.next) ? [{ from: beginners.next, to: beginners.next, kind: 'keiko', url: '#beginners', en: 'Beginners’ class', ja: '初心者クラス' }] : []),
+    ...Object.entries(special).filter(([d]) => keiko(d)).map(([d, e]) => ({ from: d, to: d, kind: 'keiko', [lang]: `${e[lang]}${lang === 'ja' ? ' ' : ', '}${keiko(d)[lang]}` }))]
     .filter(e => e.to >= today).sort((a, b) => a.from < b.from ? -1 : 1);
   const format = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric' });
   const day = d => format.format(new Date(`${d}T12:00`));
@@ -277,6 +305,8 @@ function listEvents() {
     `<li class="${e.kind}"><strong>${day(e.from)}${e.to > e.from ? `–${day(e.to)}` : ''}</strong> ${e.url ? `<a href="${e.url}">${e[lang]}</a>` : e[lang]}</li>`).join('');
 }
 
+// Changed and extra practices coming up by a given day
+const changedSoon = by => oneTime.map(o => o.date).filter(d => d >= today && new Date(`${d}T12:00`) <= by && keiko(d)).sort();
 // Announce days off from two weeks ahead until the day has passed
 function announceDaysOff() {
   const lang = root.lang, soon = new Date(`${today}T12:00`);
@@ -287,16 +317,26 @@ function announceDaysOff() {
   // The first practice after the last day off
   const back = new Date(`${off.at(-1) || today}T12:00`);
   do back.setDate(back.getDate() + 1);
-  while (!practice[back.getDay()] || noPractice.includes(back.toLocaleDateString('en-CA')));
+  while (!keiko(back.toLocaleDateString('en-CA')));
   // A practice with its own name gets its own line, until its day has passed
-  const named = Object.keys(special).filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort();
+  const named = Object.keys(special).filter(d => d >= today && keiko(d) && new Date(`${d}T12:00`) <= soon).sort();
   const first = special[back.toLocaleDateString('en-CA')];
   const lines = named.map(d => {
-    const day = new Date(`${d}T12:00`), where = details[day.getDay()][lang];
+    const day = new Date(`${d}T12:00`), where = keiko(d)[lang];
     return lang === 'ja' ? `${special[d].ja}：${name(day)} ${where}` : `${special[d].en}: ${name(day)}, ${where}`;
   });
   if (days.length) lines.unshift(lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${first ? '' : `${name(back)}から通常どおり行います。`}`
-    : `No practice on ${days.join(' or ')}.${first ? '' : ` Regular practice resumes ${name(back)}.`}`);
+    : `No practice on ${days.join(' or ')}.${first ? '' : ` ${keiko(back.toLocaleDateString('en-CA')).changed ? 'Practice' : 'Regular practice'} resumes ${name(back)}.`}`);
+  changedSoon(soon).filter(d => !named.includes(d)).forEach(d => {
+    const k = keiko(d), day = name(new Date(`${d}T12:00`));
+    lines.push(lang === 'ja' ? `${k.changed === 'extra' ? '追加の稽古' : '稽古の変更'}：${day} ${k.ja}` : `${k.changed === 'extra' ? 'Extra practice' : 'Practice change'}: ${day}, ${k.en}`);
+  });
+  const next = beginners.next, k = next >= today && keiko(next), day = k && name(new Date(`${next}T12:00`));
+  document.querySelectorAll('.next-class').forEach(p => {
+    p.hidden = !k;
+    p.textContent = '';
+    if (k) p.innerHTML = lang === 'ja' ? `次の初心者クラス：${day} ${k.ja}` : `Next beginners’ class: ${day}, ${k.en}`;
+  });
   document.querySelectorAll('.closed').forEach(p => {
     p.hidden = !lines.length;
     p.innerHTML = lines.map(l => `<span>${l}</span>`).join('');
@@ -317,14 +357,19 @@ function writeNews() {
   const later = new Date(soon);
   soon.setDate(soon.getDate() + 14);
   later.setDate(later.getDate() + 60);
-  while (!practice[day.getDay()] || noPractice.includes(iso()) || (iso() === today && clock >= details[day.getDay()].ends))
+  while (!keiko(iso()) || (iso() === today && clock >= keiko(iso()).ends))
     day.setDate(day.getDate() + 1);
   const off = noPractice.filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort().map(d => name(d));
-  news = [`<span class="next"><b>${special[iso()]?.[lang] || (ja ? '次の稽古' : 'Next practice')}${ja ? '' : ':'}</b> ${name(iso(), 'long')}${ja ? ' ' : ', '}${details[day.getDay()][lang]}</span>`];
+  news = [`<span class="next"><b>${special[iso()]?.[lang] || (ja ? '次の稽古' : 'Next practice')}${ja ? '' : ':'}</b> ${name(iso(), 'long')}${ja ? ' ' : ', '}${keiko(iso())[lang]}</span>`];
+  announcements.filter(a => a.until >= today).forEach(a => news.push(`<span>${a[lang]}</span>`));
   if (off.length) news.push(`<span class="cancelled">${ja ? `<b>${off.join('、')}</b>の稽古はお休みです` : `<b>No practice</b> ${off.join(' or ')}`}</span>`);
+  changedSoon(soon).filter(d => d !== iso()).forEach(d => {
+    const k = keiko(d), label = k.changed === 'extra' ? (ja ? '追加の稽古' : 'Extra practice:') : (ja ? '稽古の変更' : 'Practice change:');
+    news.push(`<span class="next"><b>${label}</b> ${name(d, 'long')}${ja ? ' ' : ', '}${k[lang]}</span>`);
+  });
+  if (beginners.next >= today && keiko(beginners.next)) news.push(`<span class="event"><b>${ja ? '初心者クラス' : 'Beginners’ class:'}</b> ${name(beginners.next, 'long')}</span>`);
   events.filter(e => e.to >= today && new Date(`${e.from}T12:00`) <= later).forEach(e =>
     news.push(`<span class="${e.kind}"><b>${name(e.from)}${e.to > e.from ? `–${name(e.to)}` : ''}</b> ${e[lang]}</span>`));
-  announcements.filter(a => a.until >= today).forEach(a => news.push(`<span>${a[lang]}</span>`));
   at %= news.length;
   document.querySelectorAll('[data-flip]').forEach(b => { b.hidden = news.length < 2; });
   say.innerHTML = `<span class="message">${news[at]}</span>`;
@@ -399,14 +444,7 @@ openPage();
 requestAnimationFrame(frame);
 waitNews(HOLD);
 
-// Character cards. Tap a member to see theirs. The key is the name shown on the page; anything left out shows as "?".
-// JT: { since: 2015, waza: { en: 'Men', ja: '面' }, tenugui: 10, word: { en: '平常心 heijoshin, a calm mind', ja: '平常心' }, stats: [3, 4, 3, 5, 4] }
-const profiles = {
-  'Jason Toy': { since: 2013, waza: { en: 'Do', ja: '胴' }, word: { en: 'Ken wa shunsoku <span lang="ja">剣是瞬息</span>', ja: '剣是瞬息' } },
-  'Moon Kim': { waza: { en: 'Men kaeshi do', ja: '面返し胴' }, word: { en: 'Beer after kendo is the best', ja: '<span class="phrase">稽古後の麦酒に</span><span class="phrase">勝るものなし</span>' } },
-  'Robert Porter': { waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: 'Attack without fear of getting hit!', ja: '<span class="phrase">身を捨ててこそ</span><span class="phrase">浮かぶ瀬もあれ</span>' } },
-  'Lae Un Kim': { since: 2018, waza: { en: 'Debana kote', ja: '出ばな小手' }, word: { en: '<span class="phrase">Strike true, then reflect.</span> <span class="phrase">Be struck, then give thanks.</span>', ja: '<span class="phrase">打って反省</span><span class="phrase">打たれて感謝</span>' } },
-};
+// Character cards. Tap a member to see theirs. The answers are in content.js; anything left out shows as "?".
 // Stats go from 1 to 5, in this order
 const statNames = [
   { sign: '気', en: 'Spirit', ja: '気合' }, { sign: '剣', en: 'Strike', ja: '打突' }, { sign: '体', en: 'Footwork', ja: '足さばき' },
@@ -424,27 +462,43 @@ function pentagon(stats, lang) {
       return `<text x="${x * (i === 1 || i === 4 ? .9 : 1)}" y="${y + (i ? 2 : 4)}" text-anchor="${side}"><tspan class="sign">${n.sign}</tspan> ${n[lang]}</text>`;
     }).join('') + '</svg>';
 }
+// A quote, one line per phrase; Japanese inside English gets the Japanese font
+const phrases = (t, ja) => t && t.split('\n').map(p => `<span class="phrase">${ja ? p : p.replace(/[\u3040-\u30ff\u3400-\u9fff]+/g, '<span lang="ja">$&</span>')}</span>`).join(ja ? '' : ' ');
+const rankIn = (r, ja) => !r ? '' : !ja ? r : r === '1 dan' ? '初段' : '一二三四五六七八'[r[0] - 1] + (r.endsWith('dan') ? '段' : '級');
+const roleIn = (w, ja) => [rankIn(w.rank, ja), w.leader && (ja ? 'リーダー' : w.rank ? 'leader' : 'Leader')].filter(Boolean).join(ja ? '・' : ', ');
 // Label and answer in one language
 const facts = {
   since: (w, ja) => ja ? ['入会', w.since && `${w.since}年`] : ['Member since', w.since],
   waza: (w, ja) => ja ? ['得意技', w.waza?.ja] : ['Favorite waza', w.waza?.en],
-  word: (w, ja) => ja ? ['好きな言葉', w.word?.ja] : ['Words to train by', w.word?.en],
+  word: (w, ja) => ja ? ['好きな言葉', phrases(w.word?.ja, true)] : ['Words to train by', phrases(w.word?.en)],
   tenugui: (w, ja) => ja ? ['手拭の数', w.tenugui != null && `${w.tenugui}枚`] : ['Tenugui owned', w.tenugui?.toString()]
 };
 const list = (who, names, ja) => `<dl>${names.map(n => facts[n](who, ja)).map(([k, v]) => `<div><dt>${k}</dt><dd>${v || '?'}</dd></div>`).join('')}</dl>`;
-function openCard(li, name) {
+function openCard(name) {
   const lang = root.lang, ja = lang === 'ja', who = profiles[name] || {};
-  card.querySelector('.about').innerHTML = `<h3>${name}</h3><p>${li.querySelector(`:scope > span.${lang}`)?.textContent || ''}</p>`
+  card.querySelector('.about').innerHTML = `<h3>${who.name || name}</h3><p>${roleIn(who, ja)}</p>`
     + pentagon(who.stats, lang) + list(who, ['since', 'waza', 'word', 'tenugui'], ja);
   card.querySelector('.close').setAttribute('aria-label', ja ? '閉じる' : 'Close');
   card.showModal();
 }
-document.querySelectorAll('.people li').forEach(li => {
-  const strong = li.querySelector('strong'), name = strong.textContent, who = profiles[name] || {};
-  li.classList.add('has-card');
-  strong.innerHTML = `<button type="button" aria-haspopup="dialog">${name}</button>`;
-  strong.firstChild.addEventListener('click', () => openCard(li, name));
+function drawMembers() {
+  const lists = [document.querySelector('.people:not(.friends)'), document.querySelector('.friends')];
+  lists.forEach(l => l.replaceChildren());
+  Object.keys(profiles).forEach(name => lists[profiles[name].friend ? 1 : 0].append(memberItem(name, profiles[name])));
+}
+function memberItem(name, who) {
+  const li = document.createElement('li');
+  li.className = 'has-card';
+  li.dataset.key = name;
+  li.innerHTML = `<img src="images/${who.photo || (who.friend ? 'friend.svg' : 'member.svg')}" width="400" height="400" alt=""><strong></strong>`;
+  const strong = li.querySelector('strong');
+  strong.innerHTML = `<button type="button" aria-haspopup="dialog">${who.name || name}</button>`;
+  strong.firstChild.addEventListener('click', () => openCard(name));
   const brief = ['since', 'waza', 'word'];
+  if (roleIn(who)) li.insertAdjacentHTML('beforeend', ` <span class="en">${roleIn(who)}</span><span class="ja" lang="ja">${roleIn(who, true)}</span>`);
   li.insertAdjacentHTML('beforeend', `<div class="en">${list(who, brief)}</div><div class="ja" lang="ja">${list(who, brief, true)}</div>`);
-});
+  return li;
+}
+drawMembers();
+newerEdits();
 card.addEventListener('click', e => { if (e.target === card || e.target.closest('.close')) card.close(); });
