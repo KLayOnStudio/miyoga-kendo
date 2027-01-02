@@ -288,11 +288,18 @@ function announceDaysOff() {
   const back = new Date(`${off.at(-1) || today}T12:00`);
   do back.setDate(back.getDate() + 1);
   while (!practice[back.getDay()] || noPractice.includes(back.toLocaleDateString('en-CA')));
+  // A practice with its own name gets its own line, until its day has passed
+  const named = Object.keys(special).filter(d => d >= today && new Date(`${d}T12:00`) <= soon).sort();
   const first = special[back.toLocaleDateString('en-CA')];
+  const lines = named.map(d => {
+    const day = new Date(`${d}T12:00`), where = details[day.getDay()][lang];
+    return lang === 'ja' ? `${special[d].ja}：${name(day)} ${where}` : `${special[d].en}: ${name(day)}, ${where}`;
+  });
+  if (days.length) lines.unshift(lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${first ? '' : `${name(back)}から通常どおり行います。`}`
+    : `No practice on ${days.join(' or ')}.${first ? '' : ` Regular practice resumes ${name(back)}.`}`);
   document.querySelectorAll('.closed').forEach(p => {
-    p.hidden = !days.length;
-    p.textContent = lang === 'ja' ? `${days.join('、')}の稽古はお休みです。${name(back)}${first ? `は${first.ja}です。` : 'から通常どおり行います。'}`
-      : `No practice on ${days.join(' or ')}. ${first ? `${first.en}: ` : 'Regular practice resumes '}${name(back)}.`;
+    p.hidden = !lines.length;
+    p.innerHTML = lines.map(l => `<span>${l}</span>`).join('');
   });
 }
 

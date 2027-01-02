@@ -115,7 +115,9 @@ h3 { font-size: 1.3rem; line-height: 1.5; }
 section > h3 { margin-top: 2.25rem; }
 section > p { margin-top: .75rem; }
 .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: 1.75rem 2rem; }
-.closed { margin: 1.5rem 0; padding: .7rem 1rem; border: 1px solid var(--ink); font-weight: 700; }
+.closed { margin: 1.5rem 0; border: 1px solid var(--ink); font-weight: 700; }
+.closed span { display: block; padding: .7rem 1rem; }
+.closed span + span { border-top: 1px solid var(--ink); }
 .time { margin-bottom: .4rem; font-size: 1.7rem; line-height: 1.4; white-space: nowrap; }
 dl { margin-top: .75rem; }
 dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--rule); }
